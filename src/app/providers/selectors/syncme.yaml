@@ -1,0 +1,9 @@
+# Isolated selectors for syncme. Fragile: anti-bot and markup churn.
+allow_images: false
+fields:
+  name_candidates:
+    regex: '"name"\s*:\s*"([^"]{2,80})"'
+    confidence: 45
+  address_fragments:
+    regex: '"city"\s*:\s*"([^"]{2,80})"'
+    confidence: 40

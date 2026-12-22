@@ -1,0 +1,6 @@
+# Isolated selectors for facebook_pages dork result page. Very fragile: login wall.
+allow_images: false
+fields:
+  page_titles:
+    regex: 'class="[^"]*x8t9es0[^"]*"[^>]*>([^<]{3,120})<'
+    confidence: 40

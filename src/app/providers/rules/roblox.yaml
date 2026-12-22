@@ -1,0 +1,11 @@
+site: roblox
+url: https://www.roblox.com/users/profile?username={email_local}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 70
+half_life_days: 14
+requires: none
+soft404: hash_compare

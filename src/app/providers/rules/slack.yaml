@@ -1,0 +1,13 @@
+site: slack
+url: https://slack.com/api/users.lookupByEmail?email={email}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 200
+confidence: 85
+half_life_days: 14
+requires: none
+json_field:
+  path: ok
+  equals: true

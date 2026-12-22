@@ -1,0 +1,15 @@
+# Isolated selectors for olx_pk. Fragile: listing markup and rate limits change.
+allow_images: false
+fields:
+  listing_titles:
+    regex: '"title"\s*:\s*"([^"]{3,160})"'
+    confidence: 50
+  listing_prices:
+    regex: '"value"\s*:\s*([0-9]{2,9})'
+    confidence: 50
+  listing_cities:
+    regex: '"city"\s*:\s*\{"name"\s*:\s*"([^"]{2,60})"'
+    confidence: 50
+  listing_dates:
+    regex: '"createdTime"\s*:\s*"([0-9T:-]{10,25})"'
+    confidence: 50

@@ -1,0 +1,10 @@
+site: pypi
+url: https://pypi.org/pypi/{email_local}/json
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 70
+half_life_days: 30
+requires: none

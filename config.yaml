@@ -1,0 +1,134 @@
+# Runtime policy loaded via pydantic-settings (YamlConfigSettingsSource).
+# Environment variables (OSINT_*) override these values.
+
+confidence_threshold: 80
+http_timeout: 8.0
+sqlite_path: "./data/cache.db"
+log_path: "./data/app.log"
+raw_dir: "./data/raw"
+raw_retention_days: 90
+reveal_secrets: false
+
+tiers:
+  static: {enabled: true}
+  tier1: {enabled: true}
+  tier2: {enabled: true}
+  tier3: {enabled: true}
+  tier4: {enabled: false}
+
+concurrency:
+  max_providers: 8
+  default_per_provider: 2
+  account_enum_global: 5
+  account_enum_per_host: 2
+  per_provider:
+    numverify: 1
+    veriphone: 1
+    smtp_probe: 1
+    smtp_deep: 1
+    whatsapp_deep: 1
+    telegram_probe: 1
+    account_enum: 5
+
+timeouts:
+  default: 8.0
+  smtp_step: 8.0
+  smtp_greylist_retry_seconds: 90
+  playwright: 20.0
+  dork: 10.0
+
+half_lives:
+  identity: 180
+  presence: 7
+  breach: 365
+  social: 30
+
+# Prior reliability per provider (0.05-0.95), used by the log-odds scoring engine.
+reliability:
+  libphonenumber_local: 0.85
+  phone_static: 0.90
+  email_static: 0.88
+  pk_prefix_table: 0.55
+  hlr_apilayer: 0.90
+  numverify: 0.60
+  veriphone: 0.60
+  whatsapp_deep: 0.80
+  telegram_probe: 0.85
+  signal_probe: 0.85
+  viber_probe: 0.70
+  imo_probe: 0.60
+  truecaller_web: 0.55
+  syncme: 0.45
+  callapp: 0.45
+  olx_pk: 0.50
+  facebook_pages: 0.40
+  dork_google: 0.35
+  dork_bing: 0.35
+  dork_duckduckgo: 0.35
+  dork_brave: 0.35
+  dork_mojeek: 0.35
+  dehashed_phone: 0.80
+  snusbase_phone: 0.80
+  leakcheck_phone: 0.75
+  breachdirectory_phone: 0.70
+  pta_status: 0.75
+  paste_search: 0.50
+  tenant_recon: 0.80
+  google_workspace: 0.85
+  smtp_deep: 0.70
+  gravatar_deep: 0.75
+  pgp_keys: 0.90
+  wkd: 0.90
+  github_commits: 0.85
+  github_user: 0.90
+  grep_app: 0.60
+  sourcegraph: 0.60
+  ct_logs: 0.75
+  hunter_verifier: 0.70
+  abstract_validation: 0.65
+  emailrep: 0.65
+  holehe_local: 0.70
+  account_enum: 0.75
+
+budget:
+  max_cost_units_per_run: 20
+  hard_stop: true
+
+expansion:
+  min_confidence: 80
+  max_depth: 2
+  max_children: 10
+
+proxy:
+  enabled: false
+  url: "socks5://127.0.0.1:9050"
+  providers: []
+
+# Per-provider token bucket / concurrency budgets.
+rate_limits:
+  numverify:
+    requests_per_second: 1.0
+    max_concurrent: 1
+  veriphone:
+    requests_per_second: 1.0
+    max_concurrent: 1
+  whatsapp_deep:
+    requests_per_second: 0.5
+    max_concurrent: 1
+  smtp_deep:
+    requests_per_second: 0.5
+    max_concurrent: 1
+  account_enum:
+    requests_per_second: 10.0
+    max_concurrent: 5
+
+# Cache TTL in days by provider cost_class.
+ttl_days:
+  free: 7
+  free_tier: 1
+  paid: 7
+  experimental: 30
+
+provider_defaults:
+  libphonenumber_local:
+    enabled: true

@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .bg-slate-950, .bg-slate-900\/50, .bg-slate-900\/40 { background: transparent !important; }
+  .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400 { color: #111 !important; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+}

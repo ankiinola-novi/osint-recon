@@ -1,0 +1,12 @@
+site: npm
+url: https://registry.npmjs.org/-/v1/search?text={email}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 65
+half_life_days: 30
+requires: none
+body_contains:
+- objects

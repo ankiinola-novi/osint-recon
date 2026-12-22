@@ -1,0 +1,11 @@
+site: instagram
+url: https://www.instagram.com/accounts/password/reset/
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 55
+half_life_days: 7
+requires: none
+experimental: true

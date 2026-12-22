@@ -1,0 +1,15 @@
+# Isolated selectors for truecaller_web. Fragile: markup changes frequently.
+allow_images: false
+fields:
+  name_candidates:
+    regex: '"name"\s*:\s*"([^"]{2,80})"'
+    confidence: 55
+  tags:
+    regex: '"tags"\s*:\s*\[([^\]]{0,400})\]'
+    confidence: 50
+  spam_score:
+    regex: '"spamScore"\s*:\s*([0-9.]+)'
+    confidence: 50
+  address_fragments:
+    regex: '"address"\s*:\s*"([^"]{2,120})"'
+    confidence: 45

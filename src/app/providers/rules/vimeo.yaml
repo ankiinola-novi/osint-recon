@@ -1,0 +1,11 @@
+site: vimeo
+url: https://vimeo.com/{email_local}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 75
+half_life_days: 14
+requires: none
+soft404: hash_compare

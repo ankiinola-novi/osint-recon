@@ -1,0 +1,10 @@
+site: mastodon_social
+url: https://mastodon.social/api/v1/accounts/lookup?acct={email_local}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 85
+half_life_days: 14
+requires: none

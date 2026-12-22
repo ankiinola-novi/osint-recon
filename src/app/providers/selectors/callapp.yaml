@@ -1,0 +1,9 @@
+# Isolated selectors for callapp. Fragile: JS hydration and bot checks.
+allow_images: false
+fields:
+  name_candidates:
+    regex: '"callerName"\s*:\s*"([^"]{2,80})"'
+    confidence: 45
+  tags:
+    regex: '"spam"\s*:\s*(true|false)'
+    confidence: 40

@@ -1,0 +1,11 @@
+site: epic
+url: https://www.epicgames.com/site/en-US/profile?displayName={email_local}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 65
+half_life_days: 14
+requires: none
+soft404: hash_compare

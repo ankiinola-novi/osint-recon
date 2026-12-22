@@ -1,0 +1,11 @@
+site: ubisoft
+url: https://account.ubisoft.com/account/profile?email={email}
+method: GET
+exists_when:
+- 200
+absent_when:
+- 404
+confidence: 60
+half_life_days: 14
+requires: none
+soft404: hash_compare
