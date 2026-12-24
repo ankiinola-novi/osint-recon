@@ -3,13 +3,15 @@ Provider: dork_google
 
 Data source: Google web search results page.
 
-Terms / licensing: Google Terms of Service prohibit automated scraping; low-volume, single-user use only.
+Terms / licensing: Google Terms of Service prohibit automated scraping; low-volume, single-user
+use only.
 
 Rate limits: 2 pages per query; 10s timeout.
 
 Confidence rationale: Search snippets reliability 0.35, 7d half-life.
 
-Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice. Failures are isolated to this provider.
+Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice.
+Failures are isolated to this provider.
 """
 
 from ._engines import DorkProvider

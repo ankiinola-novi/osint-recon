@@ -10,12 +10,12 @@ import re
 import time
 from collections import defaultdict
 from contextlib import AsyncExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import httpx
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from .cache import CacheStore
 from .config import Settings
@@ -36,8 +36,30 @@ from .registry import ProviderState, discover_providers
 
 logger = logging.getLogger(__name__)
 EMAIL_RE = re.compile(
-    r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
+    r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+    r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
 )
+SECRET_IN_TEXT_RE = re.compile(
+    r"(?i)((?:api[_-]?key|access[_-]?key|key|token|apikey|bearer)[=:/\s]+)"
+    r"([A-Za-z0-9._\-%]{6,})"
+)
+
+
+def scrub_secrets(text: str) -> str:
+    """Remove credential-like values that may appear in exception strings or URLs."""
+    return SECRET_IN_TEXT_RE.sub(lambda m: f"{m.group(1)}[redacted]", text)
+
+
+def redact_field_value(value: Any) -> Any:
+    """Recursively redact sensitive field values when secrets are not revealed."""
+    if isinstance(value, dict):
+        return {k: redact_field_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact_field_value(v) for v in value]
+    if isinstance(value, str) and value:
+        digest = hashlib.sha256(value.encode("utf-8", errors="replace")).hexdigest()[:16]
+        return f"[redacted sha256:{digest}]"
+    return value
 
 
 @dataclass(frozen=True)
@@ -45,6 +67,14 @@ class StreamEvent:
     id: int
     event: str
     data: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class PendingCall:
+    """Detached copy of a queued ProviderCall row safe to use after session.commit()."""
+
+    id: str
+    provider: str
 
 
 def normalize_subject(subject_type: str, value: str) -> str:
@@ -68,7 +98,7 @@ class JobManager:
         self._queue: asyncio.Queue[str] = asyncio.Queue()
         self._workers: list[asyncio.Task[None]] = []
         self._job_tasks: dict[str, set[asyncio.Task[None]]] = defaultdict(set)
-        self._provider_tasks: dict[str, dict[str, asyncio.Task[None]]] = defaultdict(dict)
+        self._provider_tasks: dict[str, dict[str, asyncio.Task[Any]]] = defaultdict(dict)
         self._global_sem = asyncio.Semaphore(settings.concurrency.max_providers)
         self._provider_sems: dict[str, asyncio.Semaphore] = {}
         self._live: dict[str, list[StreamEvent]] = defaultdict(list)
@@ -92,7 +122,7 @@ class JobManager:
             self._workers.append(asyncio.create_task(self._worker(), name="job-worker"))
         with Session(self.cache.engine) as session:
             interrupted = session.exec(
-                select(Job).where(Job.status.in_(["queued", "running"]))
+                select(Job).where(col(Job.status).in_(["queued", "running"]))
             ).all()
             for job in interrupted:
                 job.status = "stale"
@@ -100,7 +130,7 @@ class JobManager:
                 calls = session.exec(
                     select(ProviderCall).where(
                         ProviderCall.job_id == job.id,
-                        ProviderCall.status.in_(["pending", "running"]),
+                        col(ProviderCall.status).in_(["pending", "running"]),
                     )
                 ).all()
                 for call in calls:
@@ -142,6 +172,10 @@ class JobManager:
     def unsubscribe(self, job_id: str, q: asyncio.Queue[StreamEvent]) -> None:
         self._subscribers[job_id].discard(q)
 
+    def live_events(self, job_id: str) -> list[StreamEvent]:
+        """Return the in-process event buffer for exact Last-Event-ID replay."""
+        return list(self._live.get(job_id, []))
+
     def events_from_db(self, job_id: str) -> list[StreamEvent]:
         """Reconstruct the full SSE event history from provider_call rows."""
         with Session(self.cache.engine) as session:
@@ -151,7 +185,7 @@ class JobManager:
             calls = session.exec(
                 select(ProviderCall)
                 .where(ProviderCall.job_id == job_id)
-                .order_by(ProviderCall.started)
+                .order_by(col(ProviderCall.started))
             ).all()
         events: list[StreamEvent] = []
         eid = 0
@@ -226,7 +260,7 @@ class JobManager:
     def select_providers(
         self, req: JobCreateRequest, states: list[ProviderState]
     ) -> list[tuple[BaseProvider, bool, str | None]]:
-        """Apply per-run toggles, tier flags, and kind filter; return (provider, enabled, reason)."""
+        """Apply toggles, tier flags, and kind filter; return (provider, enabled, reason)."""
         disabled = set(req.disabled_providers)
         enabled = set(req.enabled_providers)
         tiers = set(req.tiers)
@@ -313,7 +347,16 @@ class JobManager:
                     )
                 )
             session.commit()
-            job_id = job.id
+            created = Job(
+                id=job.id,
+                status=job.status,
+                subject_type=job.subject_type,
+                subject_value=job.subject_value,
+                total_providers=job.total_providers,
+                depth=job.depth,
+                parent_job_id=job.parent_job_id,
+            )
+        job_id = created.id
         self._next_id[job_id] = 1
         self._emit(
             job_id,
@@ -322,12 +365,12 @@ class JobManager:
                 "job_id": job_id,
                 "status": "queued",
                 "done": 0,
-                "total": job.total_providers,
+                "total": created.total_providers,
                 "current_provider": None,
             },
         )
         self._queue.put_nowait(job_id)
-        return job
+        return created
 
     async def enqueue(self, job_id: str) -> None:
         self._queue.put_nowait(job_id)
@@ -363,7 +406,7 @@ class JobManager:
             calls = session.exec(
                 select(ProviderCall).where(
                     ProviderCall.job_id == job_id,
-                    ProviderCall.status.in_(["pending", "running"]),
+                    col(ProviderCall.status).in_(["pending", "running"]),
                 )
             ).all()
             for call in calls:
@@ -399,59 +442,73 @@ class JobManager:
                 self._queue.task_done()
 
     def _build_context(
-        self, job: Job, reveal_secrets: bool, no_cache: bool = False
+        self,
+        job_id: str,
+        subject_type: str,
+        subject_value: str,
+        reveal_secrets: bool,
+        no_cache: bool = False,
     ) -> ProviderContext:
         ctx = ProviderContext(
-            normalized_input=job.subject_value,
+            normalized_input=subject_value,
             config=self.settings,
             raw_store=self.raw_store,
-            job_id=job.id,
+            job_id=job_id,
             reveal_secrets=reveal_secrets,
             no_cache=no_cache,
         )
-        if job.subject_type == "phone":
+        if subject_type == "phone":
             from phonenumbers import parse
 
-            e164, parsed = normalize_phone(job.subject_value)
+            e164, parsed = normalize_phone(subject_value)
             ctx.e164 = e164
             ctx.parsed_phone = parse(e164, None)
             ctx.formats = format_variants(e164, ctx.parsed_phone)
         else:
-            ctx.normalized_email = job.subject_value
-            ctx.local_part, ctx.domain = job.subject_value.rsplit("@", 1)
+            ctx.normalized_email = subject_value
+            ctx.local_part, ctx.domain = subject_value.rsplit("@", 1)
         return ctx
 
     async def run_job(self, job_id: str, *, no_cache: bool = False) -> None:
-        """Execute all pending provider calls with isolation, timeout, and budget."""
+        """Fan out pending providers concurrently with isolation, timeouts, cache, and budget."""
         with Session(self.cache.engine) as session:
             job = session.get(Job, job_id)
             if job is None or job.status in ("cancelled", "done", "failed"):
                 return
             job.status = "running"
             job.started_at = time.time()
-            calls = session.exec(
-                select(ProviderCall)
-                .where(ProviderCall.job_id == job_id, ProviderCall.status == "pending")
-                .order_by(ProviderCall.started)
-            ).all()
-            subject_type = job.subject_type
-            reveal_secrets = job.reveal_secrets
-            total = job.total_providers
+            calls = [
+                PendingCall(id=c.id, provider=c.provider)
+                for c in session.exec(
+                    select(ProviderCall)
+                    .where(ProviderCall.job_id == job_id, ProviderCall.status == "pending")
+                    .order_by(col(ProviderCall.started))
+                ).all()
+            ]
+            subject_type = str(job.subject_type)
+            subject_value = str(job.subject_value)
+            reveal_secrets = bool(job.reveal_secrets)
+            total = int(job.total_providers)
             done = session.exec(
                 select(ProviderCall).where(
                     ProviderCall.job_id == job_id,
-                    ProviderCall.status.in_(["done", "cache", "failed", "timeout", "skipped"]),
+                    col(ProviderCall.status).in_(["done", "cache", "failed", "timeout", "skipped"]),
                 )
             ).all()
             done_count = len(done)
             session.commit()
 
         providers = {s.provider.name: s.provider for s in discover_providers(self.settings)}
-        ctx = self._build_context(job, reveal_secrets, no_cache)
+        ctx_base = self._build_context(
+            job_id, subject_type, subject_value, reveal_secrets, no_cache
+        )
         all_fields: list[FieldResult] = []
         errors: list[ProviderError] = []
         sources: list[str] = []
         cost_so_far = 0.0
+        state_lock = asyncio.Lock()
+        db_lock = asyncio.Lock()
+        budget = float(self.settings.budget.max_cost_units_per_run)
 
         needs_http = any(providers[c.provider].network for c in calls if c.provider in providers)
         async with AsyncExitStack() as stack:
@@ -462,56 +519,100 @@ class JobManager:
                 if needs_http
                 else None
             )
-            ctx.http_client = client
+            ctx_base.http_client = client
 
-            for call in calls:
-                provider = providers.get(call.provider)
-                if provider is None:
-                    continue
-                budget = self.settings.budget.max_cost_units_per_run
-                if self.settings.budget.hard_stop and cost_so_far + provider.cost_units > budget:
-                    with Session(self.cache.engine) as s:
-                        row = s.get(ProviderCall, call.id)
-                        if row:
-                            row.status = "skipped"
-                            row.error = "Budget hard stop"
-                            s.commit()
-                    done_count += 1
+            async def progress(current_provider: str | None) -> None:
+                async with state_lock:
+                    done_now = done_count
+                self._emit(
+                    job_id,
+                    "job.progress",
+                    {
+                        "job_id": job_id,
+                        "status": "running",
+                        "done": done_now,
+                        "total": total,
+                        "current_provider": current_provider,
+                    },
+                )
+
+            async def emit_fields(
+                provider_name: str, fields: list[FieldResult], cached: bool
+            ) -> None:
+                for field in fields:
                     self._emit(
                         job_id,
-                        "job.progress",
+                        "job.field",
                         {
-                            "job_id": job_id,
-                            "status": "running",
-                            "done": done_count,
-                            "total": total,
-                            "current_provider": provider.name,
+                            "provider": provider_name,
+                            "field": field.model_dump(mode="json"),
+                            "from_cache": cached or field.from_cache,
+                            "raw_sha256": field.artifact_sha256,
                         },
                     )
-                    continue
+
+            async def complete_call(
+                call: PendingCall,
+                status: str,
+                fields: list[FieldResult],
+                error: str | None = None,
+                raw_sha: str | None = None,
+            ) -> None:
+                async with db_lock:
+                    self._finish_call(call.id, status, fields, error, raw_sha=raw_sha)
+
+            async def set_call_status(call_id: str, status: str, error: str | None = None) -> None:
+                async with db_lock:
+                    with Session(self.cache.engine) as s:
+                        row = s.get(ProviderCall, call_id)
+                        if row is not None:
+                            row.status = status
+                            if error is not None:
+                                row.error = error
+                            s.commit()
+
+            async def execute(call: PendingCall) -> None:
+                nonlocal done_count, cost_so_far
+                provider = providers.get(call.provider)
+                if provider is None:
+                    return
+                timeout = self.settings.timeout_for(getattr(provider, "timeout_kind", "default"))
+
+                # Cache hits cost nothing, make no network calls, and carry a 0.9x scoring factor.
+                if not no_cache:
+                    cached = self.cache.get(provider.name, ctx_base.normalized_input)
+                    if cached is not None:
+                        await complete_call(call, "cache", cached)
+                        async with state_lock:
+                            all_fields.extend(cached)
+                            sources.append(provider.name)
+                            done_count += 1
+                        await emit_fields(provider.name, cached, True)
+                        await progress(provider.name)
+                        return
+
+                async with state_lock:
+                    if (
+                        self.settings.budget.hard_stop
+                        and cost_so_far + provider.cost_units > budget
+                    ):
+                        over_budget = True
+                    else:
+                        cost_so_far += provider.cost_units
+                        over_budget = False
+                if over_budget:
+                    await set_call_status(call.id, "skipped", "Budget hard stop")
+                    async with state_lock:
+                        done_count += 1
+                    await progress(provider.name)
+                    return
 
                 try:
                     async with self._global_sem, self._semaphore_for(provider.name):
-                        with Session(self.cache.engine) as s:
-                            row = s.get(ProviderCall, call.id)
-                            if row:
-                                row.status = "running"
-                                s.commit()
-                        self._emit(
-                            job_id,
-                            "job.progress",
-                            {
-                                "job_id": job_id,
-                                "status": "running",
-                                "done": done_count,
-                                "total": total,
-                                "current_provider": provider.name,
-                            },
-                        )
-                        ctx.proxy_url = proxy_for(provider.name, self.settings)
-                        timeout = self.settings.timeout_for(
-                            getattr(provider, "timeout_kind", "default")
-                        )
+                        await set_call_status(call.id, "running")
+                        await progress(provider.name)
+                        # Fresh context per provider: artifact_sha256 and proxy_url must not race.
+                        ctx = replace(ctx_base, proxy_url=proxy_for(provider.name, self.settings))
                         provider.bind(ctx)
                         task = asyncio.create_task(provider.run(ctx))
                         self._provider_tasks[job_id][provider.name] = task
@@ -522,12 +623,13 @@ class JobManager:
                 except asyncio.CancelledError:
                     raise
                 except TimeoutError:
-                    fields = []
                     err = f"Timeout after {timeout}s"
-                    errors.append(
-                        ProviderError(provider=provider.name, message=err, status="timeout")
-                    )
-                    self._finish_call(call.id, "timeout", [], err)
+                    await complete_call(call, "timeout", [], err)
+                    async with state_lock:
+                        errors.append(
+                            ProviderError(provider=provider.name, message=err, status="timeout")
+                        )
+                        done_count += 1
                     self._emit(
                         job_id,
                         "job.error",
@@ -536,13 +638,14 @@ class JobManager:
                     logger.warning(
                         "provider_timeout", extra={"context": {"provider": provider.name}}
                     )
-                    done_count += 1
-                    continue
+                    await progress(provider.name)
+                    return
                 except Exception as exc:  # noqa: BLE001 - individual fatal isolation
-                    fields = []
-                    err = f"{exc.__class__.__name__}: {exc}"[:300]
-                    errors.append(ProviderError(provider=provider.name, message=err))
-                    self._finish_call(call.id, "failed", [], err)
+                    err = scrub_secrets(f"{exc.__class__.__name__}: {exc}")[:300]
+                    await complete_call(call, "failed", [], err)
+                    async with state_lock:
+                        errors.append(ProviderError(provider=provider.name, message=err))
+                        done_count += 1
                     self._emit(job_id, "job.error", {"provider": provider.name, "message": err})
                     logger.warning(
                         "provider_error",
@@ -550,15 +653,15 @@ class JobManager:
                             "context": {"provider": provider.name, "error": exc.__class__.__name__}
                         },
                     )
-                    done_count += 1
-                    continue
+                    await progress(provider.name)
+                    return
 
                 # Redact secrets unless --reveal-secrets was set on the job.
                 if not reveal_secrets:
                     for field in fields:
                         if field.sensitive:
-                            field.value = provider.redact_secrets(field.value, reveal=False)
-                self._finish_call(call.id, "done", fields, None, raw_sha=ctx.artifact_sha256)
+                            field.value = redact_field_value(field.value)
+                await complete_call(call, "done", fields, None, raw_sha=ctx.artifact_sha256)
                 if fields:
                     ttl = (
                         provider.ttl_days
@@ -568,35 +671,22 @@ class JobManager:
                         )
                     )
                     self.cache.set(provider.name, ctx.normalized_input, fields, ttl)
-                    all_fields.extend(fields)
-                sources.append(provider.name)
-                cost_so_far += provider.cost_units
-                for field in fields:
-                    self._emit(
-                        job_id,
-                        "job.field",
-                        {
-                            "provider": provider.name,
-                            "field": field.model_dump(mode="json"),
-                            "from_cache": False,
-                            "raw_sha256": field.artifact_sha256,
-                        },
-                    )
-                done_count += 1
-                self._emit(
-                    job_id,
-                    "job.progress",
-                    {
-                        "job_id": job_id,
-                        "status": "running",
-                        "done": done_count,
-                        "total": total,
-                        "current_provider": provider.name,
-                    },
-                )
+                    async with state_lock:
+                        all_fields.extend(fields)
+                        sources.append(provider.name)
+                        done_count += 1
+                    await emit_fields(provider.name, fields, False)
+                else:
+                    async with state_lock:
+                        done_count += 1
+                await progress(provider.name)
 
-        if job.status == "cancelled":
-            return
+            await asyncio.gather(*(execute(call) for call in calls))
+
+        with Session(self.cache.engine) as session:
+            current = session.get(Job, job_id)
+            if current is None or current.status == "cancelled":
+                return
         self._finalize(job_id, subject_type, all_fields, sources, errors, cost_so_far)
 
     def _finish_call(
@@ -633,27 +723,19 @@ class JobManager:
         cost_units: float,
     ) -> None:
         from .aggregator import build_deep_report
-        from .diff import compute_diff, save_run
+        from .diff import changed_since, compute_diff, save_run
         from .graph import upsert_graph_from_fields
 
         report = build_deep_report(subject_type, fields, sources, errors, self.settings)
+        subject_value = report["e164" if subject_type == "phone" else "email"]
+        field_map = {entry["key"]: entry["value"] for entry in report["fields"]}
         snapshot_hash = hashlib.sha256(
-            json.dumps(report["fields"], sort_keys=True, default=str).encode()
+            json.dumps(field_map, sort_keys=True, default=str).encode()
         ).hexdigest()
-        changes = compute_diff(
-            self.cache.engine,
-            report["e164" if subject_type == "phone" else "email"],
-            report["fields"],
-            save=False,
-        )
+        changes = compute_diff(self.cache.engine, subject_value, field_map, save=False)
         report["changes"] = [c.model_dump() for c in changes]
-        save_run(
-            self.cache.engine,
-            report["e164" if subject_type == "phone" else "email"],
-            job_id,
-            snapshot_hash,
-            report["fields"],
-        )
+        report["changed_since"] = changed_since(self.cache.engine, subject_value)
+        save_run(self.cache.engine, subject_value, job_id, snapshot_hash, field_map)
         upsert_graph_from_fields(
             self.cache.engine,
             report["e164" if subject_type == "phone" else "email"],

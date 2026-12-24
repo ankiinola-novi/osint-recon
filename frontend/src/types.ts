@@ -1,3 +1,5 @@
+export type LookupKind = "phone" | "email"
+
 export interface EvidenceContribution {
   provider: string
   value: unknown

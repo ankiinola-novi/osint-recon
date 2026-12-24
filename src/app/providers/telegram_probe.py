@@ -56,7 +56,7 @@ class TelegramProbeProvider(BaseProvider):
             raise RuntimeError("Missing OSINT_TELEGRAM_SESSION")
         try:
             from telethon import TelegramClient
-            from telethon.errors import FloodWaitError, RPCError
+            from telethon.errors import FloodWaitError
         except ImportError as exc:
             raise RuntimeError("telethon not installed (uv sync --group browser)") from exc
         api_id = self.settings.telegram_api_id

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import time
 import uuid
 from typing import Any
 from urllib.parse import urlparse
@@ -49,10 +51,13 @@ class AccountRule(BaseModel):
     headers: dict[str, str] = Field(default_factory=dict)
 
 
+# Baseline body hashes cached 24h per (site, url template) for soft-404 detection.
+BASELINE_TTL_SECONDS = 86400
+_BASELINE_CACHE: dict[tuple[str, str], tuple[str, float]] = {}
+
+
 def load_rules() -> list[AccountRule]:
     """Load and validate every YAML rule; invalid rules are skipped with a log line."""
-    import logging
-
     logger = logging.getLogger(__name__)
     rules: list[AccountRule] = []
     for path in sorted(RULES_DIR.glob("*.yaml")):
@@ -93,9 +98,13 @@ class AccountEnumProvider(BaseProvider):
     declared_fields = frozenset({"account_hits", "account_enum_details"})
 
     async def _capture_baseline(self, ctx: ProviderContext, rule: AccountRule) -> str | None:
-        """Fetch a random-address baseline once per run and archive it as a raw sidecar."""
+        """Fetch a random-address baseline once and cache its SHA for 24 hours."""
         if rule.soft404 != "hash_compare" or ctx.http_client is None or ctx.raw_store is None:
             return None
+        cache_key = (rule.site, rule.url)
+        cached = _BASELINE_CACHE.get(cache_key)
+        if cached and cached[1] > time.time():
+            return cached[0]
         random_local = uuid.uuid4().hex[:16]
         url = rule.url.format(
             email_local=random_local,
@@ -140,6 +149,7 @@ class AccountEnumProvider(BaseProvider):
                 (ctx.raw_store.root / sha[:2] / f"{sha}.json").write_text(
                     json.dumps(sidecar), encoding="utf-8"
                 )
+            _BASELINE_CACHE[cache_key] = (sha, time.time() + BASELINE_TTL_SECONDS)
             return sha
         except Exception:
             return None
@@ -246,7 +256,7 @@ class AccountEnumProvider(BaseProvider):
         rules = [r for r in load_rules() if not r.experimental]
         tasks = [self._check(ctx, rule, global_sem, host_sems) for rule in rules]
         results = await asyncio.gather(*tasks)
-        hits: dict[str, Any] = {site: verdict for site, verdict in results}
+        hits: dict[str, Any] = dict(results)
         details = [
             {
                 "site": site,
@@ -254,7 +264,7 @@ class AccountEnumProvider(BaseProvider):
                 "confidence": r.confidence,
                 "half_life_days": r.half_life_days,
             }
-            for r, (site, verdict) in zip(rules, results)
+            for r, (site, verdict) in zip(rules, results, strict=True)
             if verdict is not False
         ]
         return [

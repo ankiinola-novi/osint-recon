@@ -2,5 +2,5 @@
 allow_images: false
 fields:
   page_titles:
-    regex: 'class="[^"]*x8t9es0[^"]*"[^>]*>([^<]{3,120})<'
+    regex: 'class="[^"]*(?:result__a|x8t9es0)[^"]*"[^>]*>([^<]{3,120})<'
     confidence: 40

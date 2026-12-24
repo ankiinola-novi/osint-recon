@@ -76,7 +76,7 @@ class PgpKeysProvider(HttpJsonProvider):
             }
         else:
             armored = body.decode("utf-8", errors="replace")
-            uids = [clean for clean in re.findall(r"UID.*?<([^>]+)>", armored)]
+            uids = list(re.findall(r"UID.*?<([^>]+)>", armored))
             key_ids = KEY_ID_RE.findall(armored)[:4]
             created = CREATED_RE.search(armored)
             key_info = {

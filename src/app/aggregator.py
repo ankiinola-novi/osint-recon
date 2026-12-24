@@ -193,14 +193,15 @@ def build_phone_report(
 ) -> PhoneReport:
     """v1 compatibility wrapper returning a typed PhoneReport."""
     items = list(results)
-    if items and isinstance(items[0], FieldEntry):
-        flat: list[FieldResult] = [
-            FieldResult.model_validate(c.model_dump(exclude={"weight_score"}))
-            for entry in items  # type: ignore[union-attr]
-            for c in entry.candidates  # type: ignore[union-attr]
-        ]
-    else:
-        flat = [item for item in items if isinstance(item, FieldResult)]
+    flat: list[FieldResult] = []
+    for item in items:
+        if isinstance(item, FieldResult):
+            flat.append(item)
+        elif isinstance(item, FieldEntry):
+            flat.extend(
+                FieldResult.model_validate(c.model_dump(exclude={"weight_score"}))
+                for c in item.candidates
+            )
     if flat and not any(r.key == "e164" for r in flat):
         flat.append(FieldResult(key="e164", value=e164, confidence=95, source="subject"))
     return PhoneReport.model_validate(build_deep_report("phone", flat, sources, errors, settings))

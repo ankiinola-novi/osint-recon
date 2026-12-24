@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, Literal
 
 from sqlalchemy.engine import Engine
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from .models import Change, Run, Subject
 
@@ -33,7 +34,7 @@ def _latest_run(engine: Engine, subject_value: str) -> Run | None:
         if subject is None:
             return None
         return session.exec(
-            select(Run).where(Run.subject_id == subject.id).order_by(Run.created_at.desc())
+            select(Run).where(Run.subject_id == subject.id).order_by(col(Run.created_at).desc())
         ).first()
 
 
@@ -87,15 +88,23 @@ def compute_diff(
                 )
             continue
         if old != new:
-            direction = (
+            change_dir: Literal["added", "removed", "changed"] = (
                 "added"
                 if old in (None, "", [], {})
                 else "removed"
                 if new in (None, "", [], {})
                 else "changed"
             )
-            changes.append(Change(field=key, before=old, after=new, direction=direction))
+            changes.append(Change(field=key, before=old, after=new, direction=change_dir))
     return changes
+
+
+def changed_since(engine: Engine, subject_value: str) -> str | None:
+    """Return the ISO-8601 timestamp of the previous run for a subject."""
+    previous = _latest_run(engine, subject_value)
+    if previous is None:
+        return None
+    return datetime.fromtimestamp(previous.created_at, UTC).isoformat()
 
 
 def save_run(

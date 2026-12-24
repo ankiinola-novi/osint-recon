@@ -7,9 +7,11 @@ Terms / licensing: Public imo web page; no API terms, low-volume use.
 
 Rate limits: 1 req/s; 8s timeout.
 
-Confidence rationale: Registration signal reliability 0.60, 7d half-life; negative results are ambiguous.
+Confidence rationale: Registration signal reliability 0.60, 7d half-life; negative results are
+ambiguous.
 
-Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice. Failures are isolated to this provider.
+Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice.
+Failures are isolated to this provider.
 """
 
 from app.models import FieldResult

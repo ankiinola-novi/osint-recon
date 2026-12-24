@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import EventSourceResponse, PlainTextResponse, Response
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from .aggregator import aggregate_scored, build_phone_report
 from .cache import CacheStore
@@ -54,9 +54,7 @@ def init_cache(settings: Settings) -> CacheStore:
 
 def init_raw(settings: Settings) -> RawStore:
     global _RAW
-    from .raw_store import RawStore as RS
-
-    _RAW = RS(settings)
+    _RAW = RawStore(settings)
     return _RAW
 
 
@@ -325,18 +323,26 @@ async def stream_job(
     jobs: JobManager = Depends(get_jobs),
 ) -> EventSourceResponse:
     """SSE stream with Last-Event-ID replay reconstructed from provider_call rows."""
-    persisted = jobs.events_from_db(job_id)
-    if not persisted and jobs.load_summary(job_id) is None:
-        with Session(jobs.cache.engine) as session:
-            if session.get(Job, job_id) is None:
-                raise HTTPException(status_code=404, detail="Job not found")
-
     try:
         after = int(last_event_id) if last_event_id else 0
     except ValueError:
         after = 0
 
     queue = jobs.subscribe(job_id)
+    # Subscribe before snapshotting history so no event is lost in the gap.
+    # Prefer exact in-process live events for reconnect; reconstruct from provider_call
+    # rows after a restart or when the live buffer was evicted.
+    live = jobs.live_events(job_id)
+    persisted = live if len(live) >= after else jobs.events_from_db(job_id)
+    if not persisted and jobs.load_summary(job_id) is None:
+        with Session(jobs.cache.engine) as session:
+            if session.get(Job, job_id) is None:
+                jobs.unsubscribe(job_id, queue)
+                raise HTTPException(status_code=404, detail="Job not found")
+
+    def sse(ev: Any) -> str:
+        data = json.dumps(ev.data, default=str)
+        return f"id: {ev.id}\nevent: {ev.event}\ndata: {data}\n\n"
 
     async def generator() -> AsyncIterator[str]:
         seen = after
@@ -344,7 +350,7 @@ async def stream_job(
             for ev in persisted:
                 if ev.id > seen:
                     seen = ev.id
-                    yield f"id: {ev.id}\nevent: {ev.event}\ndata: {json.dumps(ev.data, default=str)}\n\n"
+                    yield sse(ev)
             if any(ev.event == "job.done" for ev in persisted):
                 return
             while True:
@@ -357,7 +363,7 @@ async def stream_job(
                     continue
                 if ev.id > seen:
                     seen = ev.id
-                    yield f"id: {ev.id}\nevent: {ev.event}\ndata: {json.dumps(ev.data, default=str)}\n\n"
+                    yield sse(ev)
                 if ev.event == "job.done":
                     break
         finally:
@@ -378,17 +384,27 @@ async def expand_job(
     summary = jobs.load_summary(job_id)
     if summary is None:
         raise HTTPException(status_code=404, detail="Job not ready")
+    visited: set[str] = set()
     with Session(jobs.cache.engine) as session:
         parent = session.get(Job, job_id)
         if parent is None:
             raise HTTPException(status_code=404, detail="Job not found")
         depth = parent.depth
+        # Walk the ancestor chain and previously enqueued children so expansion never cycles.
+        cursor: Job | None = parent
+        seen_jobs: set[str] = set()
+        while cursor is not None and cursor.id not in seen_jobs:
+            seen_jobs.add(cursor.id)
+            visited.add(cursor.subject_value)
+            children = session.exec(select(Job).where(Job.parent_job_id == cursor.id)).all()
+            visited.update(child.subject_value for child in children)
+            cursor = session.get(Job, cursor.parent_job_id) if cursor.parent_job_id else None
     if depth >= settings.expansion.max_depth:
         return {"enqueued": [], "reason": "max_depth_reached"}
     candidates = expansion_candidates(
         jobs.cache.engine,
         min_confidence=settings.expansion.min_confidence,
-        visited={parent.subject_value},
+        visited=visited,
         limit=settings.expansion.max_children,
     )
     enqueued: list[str] = []

@@ -160,7 +160,8 @@ def export_graphml(engine: Engine) -> str:
         )
     for e in edges:
         lines.append(
-            f'  <edge id="{escape(e.id)}" source="{escape(e.source_id)}" target="{escape(e.target_id)}">'
+            f'  <edge id="{escape(e.id)}" source="{escape(e.source_id)}" '
+            f'target="{escape(e.target_id)}">'
             f'<data key="relation">{escape(e.relation)}</data>'
             f'<data key="edge_confidence">{e.confidence}</data></edge>'
         )

@@ -7,7 +7,8 @@ Terms / licensing: Paid API; key required; DeHashed terms of service apply.
 
 Rate limits: Paid quota; 20 cost units; 8s timeout.
 
-Confidence rationale: Breach records reliability 0.80, 365d half-life; plaintext secrets are never echoed.
+Confidence rationale: Breach records reliability 0.80, 365d half-life; plaintext secrets are never
+echoed.
 """
 
 from app.models import FieldResult

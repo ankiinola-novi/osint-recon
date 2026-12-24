@@ -40,7 +40,7 @@ function groupFor(key: string): string {
 }
 
 export function formatValue(value: unknown): string {
-  if (value === null || value === undefined || value === "" || value === []) return "not found"
+  if (value === null || value === undefined || value === "") return "not found"
   if (Array.isArray(value)) return value.length ? value.map(formatValue).join(", ") : "not found"
   if (typeof value === "object") return JSON.stringify(value)
   return String(value)
@@ -67,6 +67,7 @@ function relativeTime(iso: string | null): string {
 
 function SourceChip({ candidate, onInspect }: { candidate: FieldCandidate | EvidenceContribution; onInspect: (sha: string) => void }) {
   const sha = candidate.artifact_sha256
+  const name = "provider" in candidate ? candidate.provider : candidate.source
   return (
     <button
       type="button"
@@ -79,7 +80,7 @@ function SourceChip({ candidate, onInspect }: { candidate: FieldCandidate | Evid
           : "border-slate-800 bg-slate-900 text-slate-500"
       }`}
     >
-      {candidate.provider ?? candidate.source}{sha ? " · raw" : ""}
+      {name}{sha ? " · raw" : ""}
     </button>
   )
 }
@@ -212,7 +213,9 @@ export function ResultTabs({ report, graph, onInspect }: Props) {
       ) : active === "Changes" ? (
         <section className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Changed since previous run
+            {report.changed_since
+              ? `Changed since ${new Date(String(report.changed_since)).toLocaleString()}`
+              : "Changed since previous run"}
           </h3>
           {changes.length === 0 ? (
             <p className="text-sm text-slate-500">No changes (first run or identical snapshot).</p>

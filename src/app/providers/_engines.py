@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import html
 import json
 import re
@@ -23,6 +24,13 @@ from .base_provider import BaseProvider, ProviderContext
 
 SELECTORS_DIR = Path(__file__).resolve().parent / "selectors"
 RULES_DIR = Path(__file__).resolve().parent / "rules"
+
+
+def read_artifact(ctx: ProviderContext, sha: str | None) -> bytes:
+    """Read archived bytes from disk; parsers never consume a live response body."""
+    if not sha or ctx.raw_store is None:
+        return b""
+    return ctx.raw_store.read_bytes(sha) or b""
 
 
 def clean_text(raw: str) -> str:
@@ -118,10 +126,9 @@ class HttpJsonProvider(BaseProvider):
         if ctx.artifact_sha256:
             return await self.parse_artifact(ctx, ctx.artifact_sha256)
         url = self.build_url(ctx)
-        status, body, sha = await self.fetch_artifact(ctx, url)
-        if status >= 400:
-            return self.parse_response(ctx, status, body, sha)
-        return self.parse_response(ctx, status, body, sha)
+        status, _, sha = await self.fetch_artifact(ctx, url)
+        # Parse exclusively from the archived raw bytes, never from resp.content.
+        return self.parse_response(ctx, status, read_artifact(ctx, sha), sha)
 
     async def parse_artifact(self, ctx: ProviderContext, sha: str) -> list[FieldResult]:
         body = ctx.raw_store.read_bytes(sha) if ctx.raw_store else None
@@ -159,10 +166,12 @@ class DorkProvider(HttpJsonProvider):
         for query in queries:
             for page in range(1, self.max_pages + 1):
                 url = self.search_url.format(q=quote(query), page=page)
-                status, body, sha = await self.fetch_artifact(ctx, url)
+                status, _, sha = await self.fetch_artifact(ctx, url)
                 if status >= 400:
                     break
-                hits = self.parse_hits(ctx, status, body, sha)
+                hits = self.parse_hits(ctx, status, read_artifact(ctx, sha), sha)
+                for hit in hits:
+                    hit["artifact_sha256"] = sha
                 all_hits.extend(hits)
                 if not hits:
                     break
@@ -243,7 +252,7 @@ class ScrapeProvider(HttpJsonProvider):
             elapsed_s=time.monotonic() - started,
             url=url,
         )
-        return self.parse_response(ctx, status, content.encode("utf-8"), sha)
+        return self.parse_response(ctx, status, read_artifact(ctx, sha), sha)
 
     def parse_response(
         self, ctx: ProviderContext, status: int, body: bytes, sha: str | None
@@ -275,12 +284,35 @@ class ScrapeProvider(HttpJsonProvider):
         return fields
 
 
+GREYLIST_CODES = frozenset({421, 450, 451})
+ACCEPT_CODES = frozenset({250, 251})
+
+
+def parse_smtp_transcript(text: str) -> tuple[list[int], bool]:
+    """Pair C:/S: transcript lines and return (MAIL/RCPT reply codes, greylisted)."""
+    codes: list[int] = []
+    awaiting = False
+    for line in text.splitlines():
+        if line.startswith("C: "):
+            cmd = line[3:].upper()
+            awaiting = cmd.startswith("MAIL FROM:") or cmd.startswith("RCPT TO:")
+        elif awaiting and line.startswith("S: "):
+            m = re.match(r"^S:\s*(\d{3})", line)
+            if m:
+                codes.append(int(m.group(1)))
+            awaiting = False
+    greylisted = any(code in GREYLIST_CODES for code in codes)
+    return codes, greylisted
+
+
 class SmtpEngine(BaseProvider):
     """Raw SMTP probe with code-sequence capture, greylist retry, catch-all detection."""
 
     network: bool = True
 
     async def run(self, ctx: ProviderContext) -> list[FieldResult]:
+        import ssl
+
         import dns.exception
         import dns.resolver
 
@@ -288,13 +320,13 @@ class SmtpEngine(BaseProvider):
         email = ctx.normalized_email
         if not domain or not email:
             return []
-        step_timeout = self.settings.timeout_for("smtp_step")
-        greylist_wait = self.settings.timeout_for("smtp_greylist_retry_seconds")
+        step_timeout = float(self.settings.timeout_for("smtp_step"))
+        greylist_wait = float(self.settings.timeout_for("smtp_greylist_retry_seconds"))
         transcript: list[str] = []
         code_sequence: list[int] = []
         greylisted = False
 
-        def smtp_step(sock: socket.socket, line: str | None = None) -> int:
+        def smtp_step(sock: socket.socket, line: str | None = None) -> tuple[int, str]:
             if line is not None:
                 sock.sendall((line + "\r\n").encode())
                 transcript.append(f"C: {line}")
@@ -308,16 +340,19 @@ class SmtpEngine(BaseProvider):
             reply = data.decode("utf-8", errors="replace").strip()
             transcript.append(f"S: {reply}")
             m = re.match(r"^(\d{3})", reply)
-            return int(m.group(1)) if m else 0
+            return (int(m.group(1)) if m else 0), reply
 
         def connect(port: int) -> socket.socket:
             answers = dns.resolver.resolve(domain, "MX")
-            preference, exchange = min(
-                (int(r.preference), str(r.exchange).rstrip(".")) for r in answers
-            )
+            _, exchange = min((int(r.preference), str(r.exchange).rstrip(".")) for r in answers)
             sock = socket.create_connection((exchange, port), timeout=step_timeout)
             smtp_step(sock)
-            smtp_step(sock, f"EHLO {self.settings.host}")
+            ehlo_code, ehlo_reply = smtp_step(sock, f"EHLO {self.settings.host}")
+            if port == 587 and ehlo_code == 250 and "STARTTLS" in ehlo_reply.upper():
+                tls_code, _ = smtp_step(sock, "STARTTLS")
+                if tls_code == 220:
+                    sock = ssl.create_default_context().wrap_socket(sock, server_hostname=exchange)
+                    smtp_step(sock, f"EHLO {self.settings.host}")
             return sock
 
         try:
@@ -325,15 +360,16 @@ class SmtpEngine(BaseProvider):
                 sock = connect(25)
             except (OSError, dns.exception.DNSException):
                 sock = connect(587)  # STARTTLS-capable fallback
-            code_sequence.append(smtp_step(sock, "MAIL FROM:<>"))
-            code_sequence.append(smtp_step(sock, f"RCPT TO:<{email}>"))
-            if code_sequence[-1] in (450, 451, 421):
+            code_sequence.append(smtp_step(sock, "MAIL FROM:<>")[0])
+            target_code = smtp_step(sock, f"RCPT TO:<{email}>")[0]
+            code_sequence.append(target_code)
+            if target_code in GREYLIST_CODES:
                 greylisted = True
                 if greylist_wait > 0:
-                    await asyncio.sleep(min(float(greylist_wait), 90.0))
-                    code_sequence.append(smtp_step(sock, f"RCPT TO:<{email}>"))
+                    await asyncio.sleep(min(greylist_wait, 90.0))
+                    code_sequence.append(smtp_step(sock, f"RCPT TO:<{email}>")[0])
             random_addr = f"{uuid.uuid4().hex[:12]}@{domain}"
-            code_sequence.append(smtp_step(sock, f"RCPT TO:<{random_addr}>"))
+            code_sequence.append(smtp_step(sock, f"RCPT TO:<{random_addr}>")[0])
             smtp_step(sock, "QUIT")
             sock.close()
         except (OSError, dns.exception.DNSException, TimeoutError) as exc:
@@ -350,9 +386,22 @@ class SmtpEngine(BaseProvider):
     def parse_response(
         self, ctx: ProviderContext, codes: list[int], greylisted: bool, sha: str | None
     ) -> list[FieldResult]:
-        catch_all = len(codes) >= 3 and codes[1] in (250, 251) and codes[2] in (250, 251)
-        deliverable = len(codes) >= 2 and codes[1] in (250, 251) and not catch_all
-        status = "inconclusive" if catch_all else "deliverable" if deliverable else "undeliverable"
+        # Last two codes are always the target's final RCPT reply and the random RCPT reply,
+        # even when an extra greylist retry code precedes them.
+        rcpt_random = codes[-1] if len(codes) >= 3 else None
+        rcpt_target = codes[-2] if len(codes) >= 3 else (codes[1] if len(codes) >= 2 else None)
+        catch_all = rcpt_target in ACCEPT_CODES and rcpt_random in ACCEPT_CODES
+        deliverable = rcpt_target in ACCEPT_CODES and not catch_all
+        if catch_all:
+            status = "inconclusive"
+        elif deliverable:
+            status = "deliverable"
+        elif rcpt_target in GREYLIST_CODES:
+            status = "inconclusive"
+        elif rcpt_target is not None:
+            status = "undeliverable"
+        else:
+            status = "unknown"
         return [
             self.make_field(
                 "smtp",
@@ -370,9 +419,9 @@ class SmtpEngine(BaseProvider):
         ]
 
     async def parse_artifact(self, ctx: ProviderContext, sha: str) -> list[FieldResult]:
-        text = (ctx.raw_store.read_text(sha) if ctx.raw_store else "") or ""
-        codes = [int(m) for m in re.findall(r"^S:\s*(\d{3})", text, re.M)]
-        return self.parse_response(ctx, codes, "450" in text or "451" in text, sha)
+        text = ctx.raw_store.read_text(sha) if ctx.raw_store else ""
+        codes, greylisted = parse_smtp_transcript(text or "")
+        return self.parse_response(ctx, codes, greylisted, sha)
 
 
 class GenericJsonFieldProvider(HttpJsonProvider):
@@ -409,6 +458,20 @@ class GenericJsonFieldProvider(HttpJsonProvider):
         ]
 
 
+SECRET_VALUE_KEYS = frozenset(
+    {"password", "passwd", "pass", "secret", "token", "api_key", "apikey", "pin"}
+)
+
+
+def redact_secret_value(value: Any, reveal: bool = False) -> str:
+    """Hash a secret value by default; only reveal it with --reveal-secrets."""
+    text = str(value)
+    if reveal:
+        return text[:256]
+    digest = hashlib.sha256(text.encode("utf-8", errors="replace")).hexdigest()[:16]
+    return f"[redacted sha256:{digest}]"
+
+
 class BreachApiProvider(HttpJsonProvider):
     """Normalize heterogeneous breach API payloads into breach_hits without plaintext secrets."""
 
@@ -437,21 +500,27 @@ class BreachApiProvider(HttpJsonProvider):
                 leaked = sorted(leaked.keys())
             if isinstance(leaked, str):
                 leaked = [leaked]
-            hits.append(
-                {
-                    "source": self.name,
-                    "breach": row.get("name")
-                    or row.get("database")
-                    or row.get("title")
-                    or "unknown",
-                    "date": row.get("BreachDate") or row.get("date") or row.get("created_at"),
-                    "leaked_fields": [str(f)[:60] for f in leaked][:30],
-                    "severity": row.get("severity"),
-                }
+            secret_container: dict[str, Any] = (
+                row["data"] if isinstance(row.get("data"), dict) else row
             )
+            secret_values = {
+                str(k): redact_secret_value(v, ctx.reveal_secrets)
+                for k, v in secret_container.items()
+                if str(k).lower() in SECRET_VALUE_KEYS and v not in (None, "")
+            }
+            hit: dict[str, Any] = {
+                "source": self.name,
+                "breach": row.get("name") or row.get("database") or row.get("title") or "unknown",
+                "date": row.get("BreachDate") or row.get("date") or row.get("created_at"),
+                "leaked_fields": [str(f)[:60] for f in leaked][:30],
+                "severity": row.get("severity"),
+            }
+            if secret_values:
+                hit["secret_values"] = secret_values
+            hits.append(hit)
         if not hits:
             return []
-        return [self.make_field("breach_hits", hits, 75, artifact_sha256=sha)]
+        return [self.make_field("breach_hits", hits, 75, artifact_sha256=sha, sensitive=True)]
 
 
 class CommandToolProvider(BaseProvider):
@@ -483,11 +552,16 @@ class CommandToolProvider(BaseProvider):
             status=proc.returncode,
             url=f"{self.binary} {' '.join(args)}",
         )
-        return self.parse_response(
-            ctx, proc.returncode or 0, stdout.decode("utf-8", errors="replace"), sha
-        )
+        archived = read_artifact(ctx, sha).decode("utf-8", errors="replace")
+        return self.parse_response(ctx, proc.returncode or 0, archived, sha)
 
     def parse_response(
         self, ctx: ProviderContext, status: int, stdout: str, sha: str | None
     ) -> list[FieldResult]:
         raise NotImplementedError
+
+    async def parse_artifact(self, ctx: ProviderContext, sha: str) -> list[FieldResult]:
+        text = read_artifact(ctx, sha).decode("utf-8", errors="replace")
+        sidecar = ctx.raw_store.read_sidecar(sha) if ctx.raw_store else None
+        status = int((sidecar or {}).get("status") or 0)
+        return self.parse_response(ctx, status, text, sha)

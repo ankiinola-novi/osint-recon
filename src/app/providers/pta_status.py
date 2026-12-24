@@ -1,15 +1,18 @@
 """
 Provider: pta_status
 
-Data source: PTA (Pakistan Telecommunication Authority) public device/IMEI status endpoint if reachable.
+Data source: PTA (Pakistan Telecommunication Authority) public device/IMEI status endpoint if
+reachable.
 
 Terms / licensing: Government public service; availability and legality of automated access varies.
 
 Rate limits: 1 request per run; 8s timeout.
 
-Confidence rationale: Blocked/active status reliability 0.75, 180d half-life; absence is reported, never guessed.
+Confidence rationale: Blocked/active status reliability 0.75, 180d half-life; absence is reported,
+never guessed.
 
-Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice. Failures are isolated to this provider.
+Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice.
+Failures are isolated to this provider.
 """
 
 from ._engines import GenericJsonFieldProvider

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { FormEvent } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { cancelJob, clearCache, createJob, dryRun, expandJob, getGraph, getProviders, getRawSidecar } from "./api"
 import { ProviderChecklist } from "./components/ProviderChecklist"
 import { ResultTabs } from "./components/ResultTabs"
@@ -21,7 +21,6 @@ function LoadingSkeleton() {
 }
 
 export default function App() {
-  const queryClient = useQueryClient()
   const [subjectType, setSubjectType] = useState<"phone" | "email">("phone")
   const [input, setInput] = useState("")
   const [jobId, setJobId] = useState<string | null>(null)

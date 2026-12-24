@@ -7,9 +7,11 @@ Terms / licensing: Public paste index; no documented SLA, low-volume polite use.
 
 Rate limits: 2 requests per run; 8s timeout.
 
-Confidence rationale: Snippet plus date only, reliability 0.50, 7d half-life; no secret contents are echoed.
+Confidence rationale: Snippet plus date only, reliability 0.50, 7d half-life; no secret contents
+are echoed.
 
-Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice. Failures are isolated to this provider.
+Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice.
+Failures are isolated to this provider.
 """
 
 from app.models import FieldResult

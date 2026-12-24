@@ -7,9 +7,11 @@ Terms / licensing: Truecaller public web pages; no API terms; scrape conservativ
 
 Rate limits: 1 concurrent / 0.5 req/s; 20s Playwright timeout.
 
-Confidence rationale: Name candidates, tags, spam score, address fragments: confidence 55, half-life 30d.
+Confidence rationale: Name candidates, tags, spam score, address fragments: confidence 55,
+half-life 30d.
 
-Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice. Failures are isolated to this provider.
+Fragility: Unofficial scraped HTML; selectors and anti-bot measures change without notice.
+Failures are isolated to this provider.
 """
 
 from ._engines import ScrapeProvider

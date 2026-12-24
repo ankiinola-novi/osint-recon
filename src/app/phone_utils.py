@@ -15,7 +15,9 @@ PK_PREFIX_TABLE = DATA_DIR / "pk_prefixes.json"
 
 def load_pk_prefixes() -> dict[str, dict[str, object]]:
     """Load shipped Pakistani prefix allocation table."""
-    return cast(dict[str, dict[str, object]], json.loads(PK_PREFIX_TABLE.read_text(encoding="utf-8")))
+    return cast(
+        dict[str, dict[str, object]], json.loads(PK_PREFIX_TABLE.read_text(encoding="utf-8"))
+    )
 
 
 def normalize_phone(raw: str, default_region: str = "PK") -> tuple[str, PhoneNumber]:

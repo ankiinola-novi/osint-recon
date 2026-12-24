@@ -26,7 +26,7 @@ from urllib.parse import urlparse
 from app.http_client import playwright_fetch
 from app.models import FieldResult
 
-from ._engines import clean_text
+from ._engines import clean_text, read_artifact
 from .base_provider import BaseProvider, ProviderContext
 
 
@@ -91,30 +91,39 @@ class WhatsappDeepProvider(BaseProvider):
             elapsed_s=time.monotonic() - started,
             url=url,
         )
-        fields = self.parse_response(ctx, status, content.encode("utf-8"), sha)
-        photo = fields.pop() if fields and fields[-1].key == "_photo_url" else None
-        if photo and isinstance(photo.value, str) and ctx.http_client is not None:
+        archived = read_artifact(ctx, sha).decode("utf-8", errors="replace")
+        fields = self.parse_response(ctx, status, archived.encode("utf-8"), sha)
+        photo_url = self.photo_url_from(archived)
+        if photo_url and ctx.http_client is not None:
             try:
                 started = time.monotonic()
-                resp = await ctx.http_client.get(photo.value, timeout=self.settings.timeout_for())
+                resp = await ctx.http_client.get(photo_url, timeout=self.settings.timeout_for())
                 if resp.status_code == 200 and resp.content:
-                    photo_sha = hashlib.sha256(resp.content).hexdigest()
-                    self.capture(
+                    photo_sha = self.capture(
                         ctx,
                         body=resp.content,
                         headers=dict(resp.headers),
                         status=resp.status_code,
                         elapsed_s=time.monotonic() - started,
-                        url=photo.value,
+                        url=photo_url,
                     )
                     fields.append(
                         self.make_field(
-                            "whatsapp_photo_hash", photo_sha, 75, artifact_sha256=photo_sha
+                            "whatsapp_photo_hash",
+                            photo_sha or hashlib.sha256(resp.content).hexdigest(),
+                            75,
+                            artifact_sha256=photo_sha,
                         )
                     )
             except Exception:  # noqa: BLE001 - photo failure never aborts registration result
                 pass
         return fields
+
+    @staticmethod
+    def photo_url_from(content: str) -> str | None:
+        """Extract the public profile image URL from the archived landing page."""
+        url = _meta(content, "og:image")
+        return url if url and urlparse(url).scheme in ("http", "https") else None
 
     def parse_response(
         self, ctx: ProviderContext, status: int, body: bytes, sha: str | None
@@ -145,9 +154,7 @@ class WhatsappDeepProvider(BaseProvider):
             and registered
         ):
             name = clean_text(title)
-        photo_url = _meta(content, "og:image")
-        if photo_url and urlparse(photo_url).scheme not in ("http", "https"):
-            photo_url = None
+        photo_url = self.photo_url_from(content)
         return [
             self.make_field("whatsapp_registered", registered, 80, artifact_sha256=sha),
             self.make_field(
@@ -167,18 +174,11 @@ class WhatsappDeepProvider(BaseProvider):
             self.make_field("whatsapp_business_category", category, 60, artifact_sha256=sha),
             self.make_field("whatsapp_name", name, 65, artifact_sha256=sha),
             self.make_field("name_candidates", [name] if name else [], 65, artifact_sha256=sha),
-            FieldResult(
-                key="_photo_url",
-                value=photo_url,
-                confidence=0,
-                source=self.name,
-                artifact_sha256=sha,
-            ),
         ]
 
     async def parse_artifact(self, ctx: ProviderContext, sha: str) -> list[FieldResult]:
-        body = ctx.raw_store.read_bytes(sha) if ctx.raw_store else None
+        body = read_artifact(ctx, sha)
         sidecar = ctx.raw_store.read_sidecar(sha) if ctx.raw_store else None
-        if body is None:
+        if not body:
             return []
         return self.parse_response(ctx, int((sidecar or {}).get("status") or 200), body, sha)
