@@ -1,0 +1,1117 @@
+{
+  "report": {
+    "email": "",
+    "normalized": "ayesha@example.com",
+    "local_part": "ayesha",
+    "domain": "example.com",
+    "plus_tag": null,
+    "dot_trick": false,
+    "googlemail_equiv": "ayesha@example.com",
+    "role_account": false,
+    "disposable": false,
+    "free_provider": false,
+    "mx": [],
+    "mx_provider": "No MX (null MX)",
+    "spf": {
+      "present": true,
+      "records": [
+        "v=spf1 -all"
+      ]
+    },
+    "dmarc": {
+      "present": true,
+      "records": [
+        "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+      ]
+    },
+    "dkim_selectors_probed": [],
+    "bimi": {
+      "present": false,
+      "records": []
+    },
+    "autodiscover_present": false,
+    "tenant": {},
+    "google_workspace": {},
+    "catch_all": null,
+    "syntax_valid": true,
+    "smtp": {},
+    "smtp_status": null,
+    "gravatar": {},
+    "pgp": {},
+    "wkd": {},
+    "github": {},
+    "code_hits": [],
+    "ct_logs": [],
+    "verifier": {},
+    "breaches": [],
+    "account_hits": {},
+    "sources": [
+      "email_static"
+    ],
+    "errors": [],
+    "fields": [
+      {
+        "key": "autodiscover_present",
+        "value": false,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.640256Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "autodiscover_present",
+            "value": false,
+            "confidence": 75,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.640256Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924301638023756
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": false,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.640256Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "bimi",
+        "value": {
+          "present": false,
+          "records": []
+        },
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.111463Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "bimi",
+            "value": {
+              "present": false,
+              "records": []
+            },
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.111463Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300960351533
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": {
+              "present": false,
+              "records": []
+            },
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.111463Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "disposable",
+        "value": false,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955274Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "disposable",
+            "value": false,
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955274Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.992430076011564
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": false,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955274Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "dkim_selectors_probed",
+        "value": [],
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.638355Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "dkim_selectors_probed",
+            "value": [],
+            "confidence": 80,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.638355Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924301635134785
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": [],
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.638355Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "dmarc",
+        "value": {
+          "present": true,
+          "records": [
+            "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+          ]
+        },
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.111450Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "dmarc",
+            "value": {
+              "present": true,
+              "records": [
+                "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+              ]
+            },
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.111450Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300960005625
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": {
+              "present": true,
+              "records": [
+                "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+              ]
+            },
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.111450Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "domain",
+        "value": "example.com",
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955236Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "domain",
+            "value": "example.com",
+            "confidence": 95,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955236Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.992430075977614
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": "example.com",
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955236Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "dot_trick",
+        "value": false,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955251Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "dot_trick",
+            "value": false,
+            "confidence": 80,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955251Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300759723612
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": false,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955251Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "free_provider",
+        "value": false,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955278Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "free_provider",
+            "value": false,
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955278Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.992430075968902
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": false,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955278Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "googlemail_equiv",
+        "value": "ayesha@example.com",
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955263Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "googlemail_equiv",
+            "value": "ayesha@example.com",
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955263Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300759610871
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": "ayesha@example.com",
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955263Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "local_part",
+        "value": "ayesha",
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955230Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "local_part",
+            "value": "ayesha",
+            "confidence": 95,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955230Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.99243007595071
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": "ayesha",
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955230Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "mx",
+        "value": [],
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.012563Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "mx",
+            "value": [],
+            "confidence": 90,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.012563Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300832904933
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": [],
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.012563Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "mx_provider",
+        "value": "No MX (null MX)",
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.012603Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "mx_provider",
+            "value": "No MX (null MX)",
+            "confidence": 80,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.012603Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300832889559
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": "No MX (null MX)",
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.012603Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "normalized",
+        "value": "ayesha@example.com",
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955220Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "normalized",
+            "value": "ayesha@example.com",
+            "confidence": 95,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955220Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.992430075931749
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": "ayesha@example.com",
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955220Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "plus_tag",
+        "value": null,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955243Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "plus_tag",
+            "value": null,
+            "confidence": 90,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955243Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300759296991
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": null,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955243Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "role_account",
+        "value": false,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955269Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "role_account",
+            "value": false,
+            "confidence": 80,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955269Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300759268807
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": false,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955269Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "spf",
+        "value": {
+          "present": true,
+          "records": [
+            "v=spf1 -all"
+          ]
+        },
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:25.111421Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "spf",
+            "value": {
+              "present": true,
+              "records": [
+                "v=spf1 -all"
+              ]
+            },
+            "confidence": 85,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:25.111421Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300959266408
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": {
+              "present": true,
+              "records": [
+                "v=spf1 -all"
+              ]
+            },
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:25.111421Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "syntax_valid",
+        "value": true,
+        "confidence": 88,
+        "score": 1.9924,
+        "source": "email_static",
+        "timestamp": "2026-12-25T17:57:24.955195Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "syntax_valid",
+            "value": true,
+            "confidence": 95,
+            "source": "email_static",
+            "timestamp": "2026-12-25T17:57:24.955195Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.9924300759030515
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "email_static",
+            "value": true,
+            "reliability": 0.88,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.9924,
+            "contribution": 1.9924,
+            "timestamp": "2026-12-25T17:57:24.955195Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "provider": "email_static",
+        "value": false,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.640256Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": {
+          "present": false,
+          "records": []
+        },
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.111463Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": false,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955274Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": [],
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.638355Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": {
+          "present": true,
+          "records": [
+            "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+          ]
+        },
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.111450Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": "example.com",
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955236Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": false,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955251Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": false,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955278Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": "ayesha@example.com",
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955263Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": "ayesha",
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955230Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": [],
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.012563Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": "No MX (null MX)",
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.012603Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": "ayesha@example.com",
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955220Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": null,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955243Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": false,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955269Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": {
+          "present": true,
+          "records": [
+            "v=spf1 -all"
+          ]
+        },
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:25.111421Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "email_static",
+        "value": true,
+        "reliability": 0.88,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.9924,
+        "contribution": 1.9924,
+        "timestamp": "2026-12-25T17:57:24.955195Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      }
+    ],
+    "changes": [],
+    "generated_at": "2026-12-25T17:57:25.648291Z",
+    "changed_since": null
+  },
+  "cost_units": 0.0,
+  "snapshot_hash": "3677dc2f4f1f93ef895686265f2f7b33221a6141e191cb71382e2098b8c8f495"
+}

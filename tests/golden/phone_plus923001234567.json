@@ -1,0 +1,1640 @@
+{
+  "report": {
+    "e164": "+923001234567",
+    "all_format_variants": {
+      "e164": "+923001234567",
+      "local": "03001234567",
+      "international": "+923001234567",
+      "0092": "00923001234567",
+      "dashed": "+92-300-1234-567",
+      "spaced": "+92 300 1234 567",
+      "unspaced": "923001234567",
+      "tel_uri": "tel:+923001234567"
+    },
+    "valid": true,
+    "possible": true,
+    "country_code": "92",
+    "region_code": "PK",
+    "region_name": "Pakistan",
+    "region": "Pakistan",
+    "carrier_offline": "Jazz",
+    "carrier_prefix_history": [
+      {
+        "operator": "Jazz",
+        "allocation_year": 2001,
+        "mcc_mnc": "410-01",
+        "cross_checked_with_libphonenumber": true
+      }
+    ],
+    "ported_likely": null,
+    "carrier": "Jazz",
+    "carrier_confidence": 90,
+    "line_type": "mobile",
+    "technology": null,
+    "mcc_mnc": "410-01",
+    "msisdn_length": 12,
+    "timezones": [
+      "Asia/Karachi"
+    ],
+    "best_call_window": "Asia/Karachi: 09:00-18:00 local",
+    "area": "Pakistan",
+    "neighbor_range": [
+      "+923001234560",
+      "+923001234561",
+      "+923001234562",
+      "+923001234563",
+      "+923001234564"
+    ],
+    "hlr": {},
+    "whatsapp": {},
+    "whatsapp_registered": null,
+    "whatsapp_photo_hash": null,
+    "telegram": {},
+    "signal": {},
+    "viber": {},
+    "imo": {},
+    "name_candidates": [],
+    "tags": [],
+    "spam_score": null,
+    "address_fragments": [],
+    "olx_listings": [],
+    "listings": [],
+    "dork_hits": [],
+    "breach_hits": [],
+    "pta_status": null,
+    "pastes": [],
+    "sources": [
+      "phone_static",
+      "libphonenumber_local",
+      "pk_prefix_table"
+    ],
+    "errors": [],
+    "fields": [
+      {
+        "key": "all_format_variants",
+        "value": {
+          "e164": "+923001234567",
+          "local": "03001234567",
+          "international": "+923001234567",
+          "0092": "00923001234567",
+          "dashed": "+92-300-1234-567",
+          "spaced": "+92 300 1234 567",
+          "unspaced": "923001234567",
+          "tel_uri": "tel:+923001234567"
+        },
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.861636Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "all_format_variants",
+            "value": {
+              "e164": "+923001234567",
+              "local": "03001234567",
+              "international": "+923001234567",
+              "0092": "00923001234567",
+              "dashed": "+92-300-1234-567",
+              "spaced": "+92 300 1234 567",
+              "unspaced": "923001234567",
+              "tel_uri": "tel:+923001234567"
+            },
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.861636Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.1972245751552424
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": {
+              "e164": "+923001234567",
+              "local": "03001234567",
+              "international": "+923001234567",
+              "0092": "00923001234567",
+              "dashed": "+92-300-1234-567",
+              "spaced": "+92 300 1234 567",
+              "unspaced": "923001234567",
+              "tel_uri": "tel:+923001234567"
+            },
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.861636Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "area",
+        "value": "Pakistan",
+        "confidence": 85,
+        "score": 1.7346,
+        "source": "libphonenumber_local",
+        "timestamp": "2026-12-25T17:57:24.863016Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "area",
+            "value": "Pakistan",
+            "confidence": 70,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.863016Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010537922556
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "libphonenumber_local",
+            "value": "Pakistan",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.863016Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "best_call_window",
+        "value": "Asia/Karachi: 09:00-18:00 local",
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862783Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "best_call_window",
+            "value": "Asia/Karachi: 09:00-18:00 local",
+            "confidence": 60,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862783Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.1972245752658663
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "Asia/Karachi: 09:00-18:00 local",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862783Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "carrier",
+        "value": "Jazz",
+        "confidence": 85,
+        "score": 1.7346,
+        "source": "libphonenumber_local",
+        "timestamp": "2026-12-25T17:57:24.863036Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "carrier",
+            "value": "Jazz",
+            "confidence": 85,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.863036Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010537703944
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "libphonenumber_local",
+            "value": "Jazz",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.863036Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "carrier_corroboration",
+        "value": {
+          "operator": "Jazz",
+          "agrees_with_offline": true
+        },
+        "confidence": 55,
+        "score": 0.2007,
+        "source": "pk_prefix_table",
+        "timestamp": "2026-12-25T17:57:24.863165Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "carrier_corroboration",
+            "value": {
+              "operator": "Jazz",
+              "agrees_with_offline": true
+            },
+            "confidence": 55,
+            "source": "pk_prefix_table",
+            "timestamp": "2026-12-25T17:57:24.863165Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 0.20067069527564843
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "pk_prefix_table",
+            "value": {
+              "operator": "Jazz",
+              "agrees_with_offline": true
+            },
+            "reliability": 0.55,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 0.2007,
+            "contribution": 0.2007,
+            "timestamp": "2026-12-25T17:57:24.863165Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "carrier_offline",
+        "value": "Jazz",
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862745Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "carrier_offline",
+            "value": "Jazz",
+            "confidence": 85,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862745Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.1972245752199497
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "Jazz",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862745Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "carrier_prefix_history",
+        "value": [
+          {
+            "operator": "Jazz",
+            "allocation_year": 2001,
+            "mcc_mnc": "410-01",
+            "cross_checked_with_libphonenumber": true
+          }
+        ],
+        "confidence": 55,
+        "score": 0.2007,
+        "source": "pk_prefix_table",
+        "timestamp": "2026-12-25T17:57:24.863157Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "carrier_prefix_history",
+            "value": [
+              {
+                "operator": "Jazz",
+                "allocation_year": 2001,
+                "mcc_mnc": "410-01",
+                "cross_checked_with_libphonenumber": true
+              }
+            ],
+            "confidence": 55,
+            "source": "pk_prefix_table",
+            "timestamp": "2026-12-25T17:57:24.863157Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 0.2006706952731194
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "pk_prefix_table",
+            "value": [
+              {
+                "operator": "Jazz",
+                "allocation_year": 2001,
+                "mcc_mnc": "410-01",
+                "cross_checked_with_libphonenumber": true
+              }
+            ],
+            "reliability": 0.55,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 0.2007,
+            "contribution": 0.2007,
+            "timestamp": "2026-12-25T17:57:24.863157Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "country_code",
+        "value": "92",
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862641Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "country_code",
+            "value": "92",
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862641Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575177706
+          },
+          {
+            "key": "country_code",
+            "value": "92",
+            "confidence": 95,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.862985Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010537224343
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "92",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862641Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": "92",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.862985Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "e164",
+        "value": "+923001234567",
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.861613Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "e164",
+            "value": "+923001234567",
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.861613Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575015373
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "+923001234567",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.861613Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "line_type",
+        "value": "mobile",
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862759Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "line_type",
+            "value": "mobile",
+            "confidence": 85,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862759Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575166545
+          },
+          {
+            "key": "line_type",
+            "value": "mobile",
+            "confidence": 85,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.863049Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010537076002
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "mobile",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862759Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": "mobile",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.863049Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "mcc_mnc",
+        "value": "410-01",
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862924Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "mcc_mnc",
+            "value": "410-01",
+            "confidence": 65,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862924Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575173468
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "410-01",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862924Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "msisdn_length",
+        "value": 12,
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862647Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "msisdn_length",
+            "value": 12,
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862647Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575124019
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": 12,
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862647Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "neighbor_range",
+        "value": [
+          "+923001234560",
+          "+923001234561",
+          "+923001234562",
+          "+923001234563",
+          "+923001234564"
+        ],
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862667Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "neighbor_range",
+            "value": [
+              "+923001234560",
+              "+923001234561",
+              "+923001234562",
+              "+923001234563",
+              "+923001234564"
+            ],
+            "confidence": 70,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862667Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.1972245751161075
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": [
+              "+923001234560",
+              "+923001234561",
+              "+923001234562",
+              "+923001234563",
+              "+923001234564"
+            ],
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862667Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "ported_likely",
+        "value": null,
+        "confidence": 5,
+        "score": -2.9444,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862932Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "ported_likely",
+            "value": null,
+            "confidence": 0,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862932Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": 0.05,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": -2.9444389762254093
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": null,
+            "reliability": 0.05,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": -2.9444,
+            "contribution": -2.9444,
+            "timestamp": "2026-12-25T17:57:24.862932Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "possible",
+        "value": true,
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862633Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "possible",
+            "value": true,
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862633Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575086438
+          },
+          {
+            "key": "possible",
+            "value": true,
+            "confidence": 95,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.862978Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010536504939
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": true,
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862633Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": true,
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.862978Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "region",
+        "value": "Pakistan",
+        "confidence": 85,
+        "score": 1.7346,
+        "source": "libphonenumber_local",
+        "timestamp": "2026-12-25T17:57:24.863011Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "region",
+            "value": "Pakistan",
+            "confidence": 70,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.863011Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.734601053641571
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "libphonenumber_local",
+            "value": "Pakistan",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.863011Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "region_code",
+        "value": "PK",
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862675Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "region_code",
+            "value": "PK",
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862675Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575066941
+          },
+          {
+            "key": "region_code",
+            "value": "PK",
+            "confidence": 95,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.862991Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010536318675
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "PK",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862675Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": "PK",
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.862991Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "region_name",
+        "value": "Pakistan",
+        "confidence": 90,
+        "score": 2.1972,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862712Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "region_name",
+            "value": "Pakistan",
+            "confidence": 70,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862712Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575057899
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": "Pakistan",
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862712Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "timezones",
+        "value": [
+          "Asia/Karachi"
+        ],
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862777Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "timezones",
+            "value": [
+              "Asia/Karachi"
+            ],
+            "confidence": 80,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862777Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.19722457505804
+          },
+          {
+            "key": "timezones",
+            "value": [
+              "Asia/Karachi"
+            ],
+            "confidence": 80,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.863065Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010536217176
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": [
+              "Asia/Karachi"
+            ],
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862777Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": [
+              "Asia/Karachi"
+            ],
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.863065Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      },
+      {
+        "key": "valid",
+        "value": true,
+        "confidence": 98,
+        "score": 3.9318,
+        "source": "phone_static",
+        "timestamp": "2026-12-25T17:57:24.862611Z",
+        "from_cache": false,
+        "contradiction": false,
+        "contradicting_values": [],
+        "candidates": [
+          {
+            "key": "valid",
+            "value": true,
+            "confidence": 95,
+            "source": "phone_static",
+            "timestamp": "2026-12-25T17:57:24.862611Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 2.197224575017492
+          },
+          {
+            "key": "valid",
+            "value": true,
+            "confidence": 95,
+            "source": "libphonenumber_local",
+            "timestamp": "2026-12-25T17:57:24.862966Z",
+            "from_cache": false,
+            "half_life_days": 180.0,
+            "reliability": null,
+            "weight": 1.0,
+            "artifact_sha256": null,
+            "sensitive": false,
+            "weight_score": 1.7346010535971799
+          }
+        ],
+        "evidence": [
+          {
+            "provider": "phone_static",
+            "value": true,
+            "reliability": 0.9,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 2.1972,
+            "contribution": 2.1972,
+            "timestamp": "2026-12-25T17:57:24.862611Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          },
+          {
+            "provider": "libphonenumber_local",
+            "value": true,
+            "reliability": 0.85,
+            "weight": 1.0,
+            "half_life_days": 180.0,
+            "age_days": 0.0,
+            "decay_factor": 1.0,
+            "cache_factor": 1.0,
+            "log_odds": 1.7346,
+            "contribution": 1.7346,
+            "timestamp": "2026-12-25T17:57:24.862966Z",
+            "from_cache": false,
+            "artifact_sha256": null
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "provider": "phone_static",
+        "value": {
+          "e164": "+923001234567",
+          "local": "03001234567",
+          "international": "+923001234567",
+          "0092": "00923001234567",
+          "dashed": "+92-300-1234-567",
+          "spaced": "+92 300 1234 567",
+          "unspaced": "923001234567",
+          "tel_uri": "tel:+923001234567"
+        },
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.861636Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "Pakistan",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.863016Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "Asia/Karachi: 09:00-18:00 local",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862783Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "Jazz",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.863036Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "pk_prefix_table",
+        "value": {
+          "operator": "Jazz",
+          "agrees_with_offline": true
+        },
+        "reliability": 0.55,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 0.2007,
+        "contribution": 0.2007,
+        "timestamp": "2026-12-25T17:57:24.863165Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "Jazz",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862745Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "pk_prefix_table",
+        "value": [
+          {
+            "operator": "Jazz",
+            "allocation_year": 2001,
+            "mcc_mnc": "410-01",
+            "cross_checked_with_libphonenumber": true
+          }
+        ],
+        "reliability": 0.55,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 0.2007,
+        "contribution": 0.2007,
+        "timestamp": "2026-12-25T17:57:24.863157Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "92",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862641Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "92",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.862985Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "+923001234567",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.861613Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "mobile",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862759Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "mobile",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.863049Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "410-01",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862924Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": 12,
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862647Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": [
+          "+923001234560",
+          "+923001234561",
+          "+923001234562",
+          "+923001234563",
+          "+923001234564"
+        ],
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862667Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": null,
+        "reliability": 0.05,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": -2.9444,
+        "contribution": -2.9444,
+        "timestamp": "2026-12-25T17:57:24.862932Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": true,
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862633Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": true,
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.862978Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "Pakistan",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.863011Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "PK",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862675Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": "PK",
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.862991Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": "Pakistan",
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862712Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": [
+          "Asia/Karachi"
+        ],
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862777Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": [
+          "Asia/Karachi"
+        ],
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.863065Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "phone_static",
+        "value": true,
+        "reliability": 0.9,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 2.1972,
+        "contribution": 2.1972,
+        "timestamp": "2026-12-25T17:57:24.862611Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      },
+      {
+        "provider": "libphonenumber_local",
+        "value": true,
+        "reliability": 0.85,
+        "weight": 1.0,
+        "half_life_days": 180.0,
+        "age_days": 0.0,
+        "decay_factor": 1.0,
+        "cache_factor": 1.0,
+        "log_odds": 1.7346,
+        "contribution": 1.7346,
+        "timestamp": "2026-12-25T17:57:24.862966Z",
+        "from_cache": false,
+        "artifact_sha256": null
+      }
+    ],
+    "changes": [],
+    "generated_at": "2026-12-25T17:57:24.879148Z",
+    "changed_since": null
+  },
+  "cost_units": 0.0,
+  "snapshot_hash": "72445f7146064b73c85aa43ff7cf360155d10d04504ba0582181edaaa411ec7f"
+}
