@@ -147,15 +147,16 @@ class EmailStaticProvider(BaseProvider):
         ]
 
         mx: list[dict[str, Any]] = []
+        null_mx = False
         try:
             answers = dns.resolver.resolve(domain, "MX", lifetime=timeout)
-            mx = sorted(
-                [
-                    {"preference": int(r.preference), "exchange": str(r.exchange).rstrip(".")}
-                    for r in answers
-                ],
-                key=lambda r: r["preference"],
-            )
+            for r in answers:
+                exchange = str(r.exchange).rstrip(".")
+                if not exchange:
+                    null_mx = True  # RFC 7505 null MX: domain explicitly does not accept mail
+                    continue
+                mx.append({"preference": int(r.preference), "exchange": exchange})
+            mx.sort(key=lambda r: r["preference"])
         except (dns.exception.DNSException, OSError):
             pass
         fields.append(self.make_field("mx", mx, 90))
@@ -170,6 +171,8 @@ class EmailStaticProvider(BaseProvider):
             fingerprint = "Hosted filtering"
         elif mx:
             fingerprint = "Self-hosted / other"
+        elif null_mx:
+            fingerprint = "No MX (null MX)"
         else:
             fingerprint = "No MX"
         fields.append(self.make_field("mx_provider", fingerprint, 80))
@@ -194,7 +197,9 @@ class EmailStaticProvider(BaseProvider):
         probed: list[str] = []
         for selector in DKIM_SELECTORS:
             records = _txt_records(f"{selector}._domainkey.{domain}", timeout)
-            if any("v=dkim1" in r.lower() or "p=" in r.lower() for r in records):
+            if any(
+                "v=dkim1" in r.lower() and re.search(r"p=\s*[A-Za-z0-9+/=]", r) for r in records
+            ):
                 probed.append(selector)
         fields.append(self.make_field("dkim_selectors_probed", probed, 80))
         try:

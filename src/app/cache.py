@@ -42,6 +42,16 @@ class CacheStore:
             cursor.close()
 
         SQLModel.metadata.create_all(self.engine)
+        self._migrate_columns()
+
+    def _migrate_columns(self) -> None:
+        """Add newly introduced columns to databases created by earlier versions."""
+        with self.engine.begin() as conn:
+            existing = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(job)")}
+            if "no_cache" not in existing:
+                conn.exec_driver_sql(
+                    "ALTER TABLE job ADD COLUMN no_cache BOOLEAN NOT NULL DEFAULT 0"
+                )
 
     def get(self, provider: str, normalized_input: str) -> list[FieldResult] | None:
         """Return cached fields (marked from_cache) or None on miss/expiry."""

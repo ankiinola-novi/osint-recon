@@ -122,6 +122,7 @@ class Job(SQLModel, table=True):
     done_providers: int = 0
     current_provider: str | None = None
     reveal_secrets: bool = False
+    no_cache: bool = False
 
 
 class ProviderCall(SQLModel, table=True):
@@ -356,7 +357,7 @@ class EmailReport(BaseModel):
     local_part: str | None = None
     domain: str | None = None
     plus_tag: str | None = None
-    dot_trick: str | None = None
+    dot_trick: bool | None = None
     googlemail_equiv: str | None = None
     role_account: bool | None = None
     disposable: bool | None = None

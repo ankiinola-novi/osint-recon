@@ -100,24 +100,24 @@ async def test_concurrent_fanout_isolation_and_cache_factor(tmp_path: Path) -> N
     manager.start()
     try:
         started = time.monotonic()
-        job = manager.create_job(JobCreateRequest(subject_type="phone", subject_value="+923001234567"))
+        job = manager.create_job(
+            JobCreateRequest(subject_type="phone", subject_value="+923001234567")
+        )
         summary = await wait_summary(manager, job.id)
         elapsed = time.monotonic() - started
         assert elapsed < 0.35, f"providers did not fan out concurrently ({elapsed:.2f}s)"
         assert good.calls == 1 and bad.calls == 1
-        fresh_score = next(
-            f["score"] for f in summary["report"]["fields"] if f["key"] == "carrier"
-        )
+        fresh_score = next(f["score"] for f in summary["report"]["fields"] if f["key"] == "carrier")
         assert any(e["provider"] == "bad" for e in summary["report"]["errors"])
         assert "SUPERSECRET123" not in str(summary["report"]["errors"])
 
         # Second run is served from cache with a 0.9x log-odds weight.
-        job2 = manager.create_job(JobCreateRequest(subject_type="phone", subject_value="+923001234567"))
+        job2 = manager.create_job(
+            JobCreateRequest(subject_type="phone", subject_value="+923001234567")
+        )
         summary2 = await wait_summary(manager, job2.id)
         assert good.calls == 1, "cached provider should not execute again"
-        cached_field = next(
-            f for f in summary2["report"]["fields"] if f["key"] == "carrier"
-        )
+        cached_field = next(f for f in summary2["report"]["fields"] if f["key"] == "carrier")
         assert cached_field["from_cache"] is True
         assert cached_field["score"] < fresh_score
         assert abs(cached_field["score"] - fresh_score * 0.9) < 0.01
@@ -133,12 +133,12 @@ async def test_provider_timeout_enforced(tmp_path: Path) -> None:
     manager.settings.timeouts.default = 0.05
     manager.start()
     try:
-        job = manager.create_job(JobCreateRequest(subject_type="phone", subject_value="+923001234567"))
+        job = manager.create_job(
+            JobCreateRequest(subject_type="phone", subject_value="+923001234567")
+        )
         summary = await wait_summary(manager, job.id)
         with Session(manager.cache.engine) as session:
-            call = session.exec(
-                select(ProviderCall).where(ProviderCall.job_id == job.id)
-            ).first()
+            call = session.exec(select(ProviderCall).where(ProviderCall.job_id == job.id)).first()
             assert call is not None and call.status == "timeout"
         assert summary["report"]["errors"][0]["status"] == "timeout"
     finally:
@@ -152,7 +152,9 @@ async def test_cancel_and_stale_resume(tmp_path: Path) -> None:
     manager = _manager(tmp_path, [slow])
     manager.start()
     try:
-        job = manager.create_job(JobCreateRequest(subject_type="phone", subject_value="+923001234567"))
+        job = manager.create_job(
+            JobCreateRequest(subject_type="phone", subject_value="+923001234567")
+        )
         await asyncio.sleep(0.05)
         assert await manager.cancel(job.id) is True
         with Session(manager.cache.engine) as session:
@@ -199,7 +201,9 @@ async def test_budget_hard_stop(tmp_path: Path) -> None:
     manager.settings.budget.max_cost_units_per_run = 3.0
     manager.start()
     try:
-        job = manager.create_job(JobCreateRequest(subject_type="phone", subject_value="+923001234567"))
+        job = manager.create_job(
+            JobCreateRequest(subject_type="phone", subject_value="+923001234567")
+        )
         await wait_summary(manager, job.id)
         assert expensive.calls + other.calls <= 1
         with Session(manager.cache.engine) as session:
@@ -215,9 +219,7 @@ async def test_budget_hard_stop(tmp_path: Path) -> None:
         stop_manager(manager)
 
 
-def test_replay_prune_and_dry_run_cli(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_replay_prune_and_dry_run_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     import json
 
     from app.replay import main as replay_main
@@ -238,7 +240,10 @@ def test_replay_prune_and_dry_run_cli(
 
     job_id = asyncio.run(run())
     stop_manager(manager)
-    assert replay_main(["--dry-run", "--subject-type", "phone", "--subject-value", "+923001234567"]) == 0
+    assert (
+        replay_main(["--dry-run", "--subject-type", "phone", "--subject-value", "+923001234567"])
+        == 0
+    )
     plan = json.loads(capsys.readouterr().out)
     assert "estimated_cost_units" in plan
     assert replay_main(["--replay", job_id]) == 0

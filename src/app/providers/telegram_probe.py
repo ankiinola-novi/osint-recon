@@ -19,6 +19,7 @@ from typing import Any
 
 from app.models import FieldResult
 
+from ._engines import read_artifact, safe_json
 from .base_provider import BaseProvider, ProviderContext
 
 
@@ -93,11 +94,31 @@ class TelegramProbeProvider(BaseProvider):
             "last_name": getattr(entity, "last_name", None),
             "bio": getattr(entity, "about", None),
         }
-        names = [n for n in (data["first_name"], data["last_name"]) if n]
+        return self.fields_from_entity(data)
+
+    def fields_from_entity(self, data: dict[str, Any]) -> list[FieldResult]:
+        """Convert a Telethon entity dict (or archived snapshot) into attributed fields."""
+        names = [n for n in (data.get("first_name"), data.get("last_name")) if n]
         fields = [self.make_field("telegram", data, 85)]
         for key in ("username", "first_name", "last_name", "bio"):
-            if data[key]:
+            if data.get(key):
                 fields.append(self.make_field(f"telegram_{key}", data[key], 85))
         if names:
             fields.append(self.make_field("name_candidates", [" ".join(names)], 80))
         return fields
+
+    async def parse_artifact(self, ctx: ProviderContext, sha: str) -> list[FieldResult]:
+        data = safe_json(read_artifact(ctx, sha))
+        if not isinstance(data, dict) or not data:
+            return []
+        if data.get("registered") is False:
+            return [self.make_field("telegram", {"registered": False}, 85)]
+        if data.get("error") == "flood_wait":
+            return [
+                self.make_field(
+                    "telegram",
+                    {"registered": None, "error": "flood_wait", "seconds": data.get("seconds")},
+                    0,
+                )
+            ]
+        return self.fields_from_entity(data)

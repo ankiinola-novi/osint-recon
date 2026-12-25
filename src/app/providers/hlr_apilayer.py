@@ -61,7 +61,6 @@ class HlrApilayerProvider(HttpJsonProvider):
         fields = [self.make_field("hlr", hlr, 90, artifact_sha256=sha)]
         if hlr["carrier"]:
             fields.append(self.make_field("carrier", hlr["carrier"], 90, artifact_sha256=sha))
-            offline = self.settings.reliability.get("phone_static", 0.9)
             ported = bool(data.get("ported"))
             if not ported:
                 from phonenumbers import carrier as pb_carrier
@@ -75,5 +74,4 @@ class HlrApilayerProvider(HttpJsonProvider):
             )
         if hlr["technology"]:
             fields.append(self.make_field("technology", hlr["technology"], 85, artifact_sha256=sha))
-        _ = offline
         return fields

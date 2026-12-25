@@ -1,0 +1,7 @@
+S: 220 mx.example.com ESMTP
+C: MAIL FROM:<>
+S: 250 OK
+C: RCPT TO:<ayesha@example.com>
+S: 250 OK
+C: RCPT TO:<deadbeef1234@example.com>
+S: 550 No such user

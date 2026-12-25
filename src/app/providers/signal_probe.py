@@ -49,9 +49,10 @@ class SignalProbeProvider(CommandToolProvider):
         return await super().run(ctx)
 
     def parse_response(
-        self, ctx: ProviderContext, status: int, stdout: str, sha: str | None
+        self, ctx: ProviderContext, status: int, stdout: str | bytes, sha: str | None
     ) -> list[FieldResult]:
-        low = stdout.lower()
+        text = stdout.decode("utf-8", errors="replace") if isinstance(stdout, bytes) else stdout
+        low = text.lower()
         registered = True if "is registered" in low else False if "not registered" in low else None
         return [
             self.make_field(

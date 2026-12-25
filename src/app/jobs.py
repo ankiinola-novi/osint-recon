@@ -332,6 +332,7 @@ class JobManager:
                 parent_job_id=req.parent_job_id,
                 total_providers=sum(1 for _, ok, _ in selected if ok),
                 reveal_secrets=req.reveal_secrets,
+                no_cache=req.no_cache,
             )
             session.add(job)
             session.flush()
@@ -355,6 +356,7 @@ class JobManager:
                 total_providers=job.total_providers,
                 depth=job.depth,
                 parent_job_id=job.parent_job_id,
+                no_cache=job.no_cache,
             )
         job_id = created.id
         self._next_id[job_id] = 1
@@ -422,12 +424,18 @@ class JobManager:
     async def _worker(self) -> None:
         while True:
             job_id = await self._queue.get()
-            task = asyncio.create_task(self.run_job(job_id), name=f"job-{job_id[:8]}")
+            with Session(self.cache.engine) as session:
+                row = session.get(Job, job_id)
+                bypass = bool(row.no_cache) if row is not None else False
+            task = asyncio.create_task(
+                self.run_job(job_id, no_cache=bypass), name=f"job-{job_id[:8]}"
+            )
             self._job_tasks[job_id].add(task)
             try:
                 await task
             except asyncio.CancelledError:
-                pass
+                # Propagate shutdown cancellation so stop() does not wait forever.
+                raise
             except Exception as exc:  # noqa: BLE001 - never kill the worker pool
                 logger.error("job_crashed", extra={"context": {"error": exc.__class__.__name__}})
                 with Session(self.cache.engine) as session:

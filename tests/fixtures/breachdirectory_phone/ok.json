@@ -1,0 +1,1 @@
+{"result": {"success": true, "found": [{"email": "ayesha@example.com", "password": "hunter2plaintext", "sources": ["ExampleBreach"]}]}}

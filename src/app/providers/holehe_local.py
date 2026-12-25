@@ -41,10 +41,11 @@ class HoleheLocalProvider(CommandToolProvider):
     declared_fields = frozenset({"holehe_hits"})
 
     def parse_response(
-        self, ctx: ProviderContext, status: int, stdout: str, sha: str | None
+        self, ctx: ProviderContext, status: int, stdout: str | bytes, sha: str | None
     ) -> list[FieldResult]:
+        text = stdout.decode("utf-8", errors="replace") if isinstance(stdout, bytes) else stdout
         hits: dict[str, bool] = {}
-        for line in stdout.splitlines():
+        for line in text.splitlines():
             clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
             m = re.match(r"\[(?:\+|x|-)\]\s+([A-Za-z0-9_.-]+)", clean)
             if not m:

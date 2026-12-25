@@ -1,0 +1,1 @@
+{"hits": {"hits": [{"repo": {"raw": "acme/app"}, "path": "settings.py", "content": {"snippet": "email='ayesha@example.com' api_key='supersecretvalue123'"}}]}}
