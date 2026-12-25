@@ -1,10 +1,17 @@
 import { useState } from "react"
-import type { Change, EvidenceContribution, FieldEntry, FieldCandidate, Report } from "../types"
+import type { Change, EvidenceContribution, FieldCandidate, FieldEntry, Report } from "../types"
+import { ChangesPanel } from "./ChangesPanel"
+import { EvidenceTable } from "./EvidenceTable"
 import { GraphCanvas } from "./GraphCanvas"
-import type { GraphData } from "../types"
+import type { GraphData, GraphNode } from "../types"
 
-type ResultTab = "Identity" | "Network" | "Presence" | "Accounts" | "Breaches" | "Pastes" | "Graph" | "Changes" | "Evidence"
-const TABS: ResultTab[] = ["Identity", "Network", "Presence", "Accounts", "Breaches", "Pastes", "Graph", "Changes", "Evidence"]
+type ResultTab =
+  | "Identity" | "Network" | "Presence" | "Accounts" | "Breaches"
+  | "Pastes" | "Graph" | "Changes" | "Evidence"
+const TABS: ResultTab[] = [
+  "Identity", "Network", "Presence", "Accounts", "Breaches",
+  "Pastes", "Graph", "Changes", "Evidence",
+]
 
 const GROUP_KEYS: Record<string, Set<string>> = {
   Identity: new Set([
@@ -65,7 +72,12 @@ function relativeTime(iso: string | null): string {
   return `${Math.round(hours / 24)}d ago`
 }
 
-function SourceChip({ candidate, onInspect }: { candidate: FieldCandidate | EvidenceContribution; onInspect: (sha: string) => void }) {
+function SourceChip({
+  candidate, onInspect,
+}: {
+  candidate: FieldCandidate | EvidenceContribution
+  onInspect: (sha: string) => void
+}) {
   const sha = candidate.artifact_sha256
   const name = "provider" in candidate ? candidate.provider : candidate.source
   return (
@@ -86,32 +98,47 @@ function SourceChip({ candidate, onInspect }: { candidate: FieldCandidate | Evid
 }
 
 function FieldRow({ entry, onInspect }: { entry: FieldEntry; onInspect: (sha: string) => void }) {
-  const primary: FieldCandidate | EvidenceContribution | null = entry.evidence[0] ?? entry.candidates[0] ?? null
+  const primary: FieldCandidate | EvidenceContribution | null =
+    entry.evidence?.[0] ?? entry.candidates?.[0] ?? null
   return (
     <div className="grid grid-cols-[minmax(8rem,12rem)_1fr_auto] items-start gap-3 border-b border-slate-800/80 py-2 last:border-0">
       <span className="font-mono text-xs text-slate-400">
         {entry.key}
         {entry.contradiction && (
-          <span className="ml-1 rounded bg-rose-900 px-1 py-0.5 text-[9px] text-rose-200" title="Providers disagree">
+          <span
+            className="ml-1 rounded bg-rose-900 px-1 py-0.5 text-[9px] text-rose-200"
+            title="Providers disagree"
+          >
             ! conflict
           </span>
         )}
       </span>
       <div className="min-w-0 text-sm text-slate-100">
         <span className="break-words">{formatValue(entry.value)}</span>
-        {entry.contradiction && entry.contradicting_values.length > 0 && (
-          <div className="mt-1 text-[11px] text-rose-300">
+        {entry.contradiction && (entry.contradicting_values?.length ?? 0) > 0 && (
+          <div className="mt-1 rounded border border-rose-800 bg-rose-950/40 p-1.5 text-[11px] text-rose-300">
             Competing: {entry.contradicting_values.map(formatValue).join(" | ")}
           </div>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
-        <span className={`rounded border px-1.5 py-0.5 font-mono font-medium ${pillClass(entry.confidence)}`}>
+        <span
+          className={`rounded border px-1.5 py-0.5 font-mono font-medium ${pillClass(entry.confidence)}`}
+          title={`Confidence ${entry.confidence} · log-odds ${entry.score}`}
+        >
           {entry.confidence}
         </span>
-        {primary ? <SourceChip candidate={primary} onInspect={onInspect} /> : <span className="font-mono text-slate-500">—</span>}
+        {primary ? (
+          <SourceChip candidate={primary} onInspect={onInspect} />
+        ) : (
+          <span className="font-mono text-slate-500">—</span>
+        )}
         <span className="w-16 text-right text-slate-500">{relativeTime(entry.timestamp)}</span>
-        {entry.from_cache && <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[10px] text-slate-400">cache</span>}
+        {entry.from_cache && (
+          <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[10px] text-slate-400">
+            cache
+          </span>
+        )}
       </div>
     </div>
   )
@@ -128,7 +155,7 @@ function buildMarkdown(report: Report): string {
     "",
     "## Fields",
     "| Field | Value | Confidence | Source | Timestamp |",
-    "| --- | --- | --- | --- | --- |",
+    "| --- | --- | ---: | --- | --- |",
     ...(report.fields ?? []).map((f) =>
       `| ${esc(f.key)} | ${esc(formatValue(f.value))} | ${f.confidence} | ${esc(f.source ?? "—")} | ${esc(f.timestamp ?? "—")} |`,
     ),
@@ -146,10 +173,15 @@ function buildMarkdown(report: Report): string {
 interface Props {
   report: Report
   graph: GraphData | null
+  jobId: string | null
   onInspect: (sha: string) => void
+  onExpandNode?: (node: GraphNode) => void
+  onExport?: (format: string) => void
 }
 
-export function ResultTabs({ report, graph, onInspect }: Props) {
+export function ResultTabs({
+  report, graph, jobId, onInspect, onExpandNode, onExport,
+}: Props) {
   const [active, setActive] = useState<ResultTab>("Identity")
   const [copied, setActiveCopied] = useState(false)
 
@@ -160,7 +192,6 @@ export function ResultTabs({ report, graph, onInspect }: Props) {
     ;(grouped[group] ??= []).push(entry)
   }
   const changes: Change[] = report.changes ?? []
-  const evidence = report.evidence ?? []
 
   const copyJson = async () => {
     await navigator.clipboard.writeText(JSON.stringify(report, null, 2))
@@ -209,60 +240,15 @@ export function ResultTabs({ report, graph, onInspect }: Props) {
       </div>
 
       {active === "Graph" ? (
-        graph ? <GraphCanvas data={graph} /> : <p className="text-sm text-slate-500">Loading graph…</p>
+        graph ? (
+          <GraphCanvas data={graph} onExpandNode={onExpandNode} />
+        ) : (
+          <p className="text-sm text-slate-500">Loading graph…</p>
+        )
       ) : active === "Changes" ? (
-        <section className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            {report.changed_since
-              ? `Changed since ${new Date(String(report.changed_since)).toLocaleString()}`
-              : "Changed since previous run"}
-          </h3>
-          {changes.length === 0 ? (
-            <p className="text-sm text-slate-500">No changes (first run or identical snapshot).</p>
-          ) : (
-            <ul className="space-y-2 text-sm">
-              {changes.map((c) => (
-                <li key={c.field} className="rounded border border-slate-800 p-2">
-                  <span className="font-mono text-sky-300">{c.field}</span>
-                  <span className="mx-2 text-slate-500">[{c.direction}]</span>
-                  <span className="text-slate-400">{formatValue(c.before)}</span>
-                  <span className="mx-2 text-slate-500">→</span>
-                  <span className="text-emerald-300">{formatValue(c.after)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <ChangesPanel changes={changes} changedSince={report.changed_since as string | null} />
       ) : active === "Evidence" ? (
-        <section className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Evidence ledger (log-odds contributions)
-          </h3>
-          {evidence.length === 0 ? (
-            <p className="text-sm text-slate-500">No evidence recorded.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-[11px]">
-                <thead className="text-slate-500">
-                  <tr><th className="py-1">Value</th><th>Provider</th><th>Prior</th><th>Decay</th><th>Cache</th><th>Log-odds</th><th>Raw</th></tr>
-                </thead>
-                <tbody>
-                  {evidence.map((ev, i) => (
-                    <tr key={i} className="border-t border-slate-800/70">
-                      <td className="max-w-[16rem] truncate py-1 text-slate-300">{formatValue(ev.value)}</td>
-                      <td className="text-sky-300">{ev.provider}</td>
-                      <td>{ev.reliability}</td>
-                      <td>{ev.decay_factor}</td>
-                      <td>{ev.cache_factor}</td>
-                      <td className={ev.contribution >= 0 ? "text-emerald-300" : "text-rose-300"}>{ev.contribution}</td>
-                      <td><SourceChip candidate={ev} onInspect={onInspect} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        <EvidenceTable fields={fields} onInspect={onInspect} />
       ) : (
         <div className="space-y-4">
           {(active === "Identity" || active === "Network" || active === "Presence") &&
@@ -308,6 +294,25 @@ export function ResultTabs({ report, graph, onInspect }: Props) {
           </ul>
         )}
       </details>
+
+      <footer className="hidden print:block border-t border-black pt-2 text-[10px] font-mono">
+        Subject: {report.e164 ?? report.email ?? "unknown"} · Run ID: {jobId ?? "—"} ·
+        Date: {report.generated_at ?? new Date().toISOString()}
+      </footer>
+      {jobId && onExport && (
+        <div className="flex flex-wrap gap-2 print:hidden">
+          {(["json", "md", "csv", "graphml", "obsidian"] as const).map((fmt) => (
+            <button
+              key={fmt}
+              type="button"
+              onClick={() => onExport(fmt)}
+              className="rounded border border-slate-700 px-2 py-0.5 text-[11px] uppercase text-slate-400 hover:text-slate-200"
+            >
+              Export {fmt}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

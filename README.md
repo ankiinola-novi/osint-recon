@@ -5,7 +5,10 @@
 ## Features
 
 - **Modular provider system** – dozens of data sources (phone, email, breach, social‑media dorking, SMTP probing, etc.).
-- **Offline‑first design** – many providers run purely offline using bundled `phonenumber` metadata; network calls are only made when needed.
+- **Offline‑first design** – many providers run purely offline using bundled `phonenumber` metadata; network calls are only made when needed. The `quick` preset is `static` only and makes zero network requests.
+- **At-rest encryption** – raw artifacts and metadata sidecars are encrypted with XChaCha20-Poly1305 using a local key (`data/encryption.key`, 0600); legacy plaintext is migrated automatically.
+- **Age-encrypted backups** – full DB/raw/job/audit backups are tarred and encrypted with `age` to a local X25519 identity; restore is one command and keeps a pre-restore copy.
+- **Tailnet-only or public access** – the app binds to `127.0.0.1`; `tailscale serve` exposes it to the tailnet only. Optional bearer-token auth plus Caddy TLS for public hosting (`deploy/Caddyfile`).
 - **Per‑field provenance** – every result carries `confidence`, `source`, `timestamp`, and other provenance metadata.
 - **Configurable caching** – SQLite cache with TTL per cost class; cache key is provider + hash of normalized input.
 - **Scalable orchestration** – concurrency budgets, rate‑limiting per provider, cost‑based budgeting.
@@ -73,6 +76,20 @@ make test
 ```
 
 See the `Makefile` for available targets.
+
+## Privacy and operations
+
+- `quick` uses only local metadata (static tier) and makes no network requests.
+- `smtp_deep` is disabled by default; it leaks your IP to the target's mail
+  infrastructure and is greylist-prone on residential IPs.
+- Raw artifacts and sidecars are encrypted at rest (`data/encryption.key`,
+  mode 0600). Backups are age-encrypted to `data/age.key`; keep that identity
+  offline-safe. `nishan backup --out FILE.age` and
+  `nishan restore FILE.age --force` are the CLI entry points.
+- For tailnet-only remote access, keep the app on `127.0.0.1` and run
+  `tailscale serve --bg 8000`. For public hosting, enable
+  `OSINT_AUTH_ENABLED=true`, run `nishan token rotate`, and put Caddy in front
+  with `deploy/Caddyfile`; the app is then a hosted service, not purely local.
 
 ## Architecture Overview
 

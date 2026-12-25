@@ -158,6 +158,8 @@ class Subject(SQLModel, table=True):
     first_seen: float = Field(default_factory=time.time)
     last_seen: float = Field(default_factory=time.time)
     run_count: int = 0
+    watchlist: bool = False
+    pinned: bool = False
 
 
 class Run(SQLModel, table=True):
@@ -201,6 +203,80 @@ class GraphEdge(SQLModel, table=True):
     source: str | None = None
     confidence: int = 0
     first_seen: float = Field(default_factory=time.time)
+
+
+class Case(SQLModel, table=True):
+    """Investigation case grouping subjects, notes, and tags."""
+
+    __tablename__ = "case"
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    name: str = Field(index=True)
+    description: str = ""
+    created_at: float = Field(default_factory=time.time)
+    closed_at: float | None = None
+
+
+class CaseSubject(SQLModel, table=True):
+    """Subject membership in a case with an investigative role."""
+
+    __tablename__ = "case_subject"
+    __table_args__ = (UniqueConstraint("case_id", "subject_id", name="uq_case_subject"),)
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    case_id: str = Field(index=True)
+    subject_id: str = Field(index=True)
+    role: str = "subject"
+    added_at: float = Field(default_factory=time.time)
+
+
+class Note(SQLModel, table=True):
+    """Markdown note attached to a case and optionally a subject."""
+
+    __tablename__ = "note"
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    case_id: str = Field(index=True)
+    subject_id: str | None = None
+    body: str = ""
+    created_at: float = Field(default_factory=time.time)
+
+
+class Tag(SQLModel, table=True):
+    """Reusable label for case subjects."""
+
+    __tablename__ = "tag"
+    __table_args__ = (UniqueConstraint("name", name="uq_tag_name"),)
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    name: str = Field(index=True)
+    color: str = "#38bdf8"
+
+
+class SubjectTag(SQLModel, table=True):
+    __tablename__ = "subject_tag"
+    __table_args__ = (UniqueConstraint("subject_id", "tag_id", name="uq_subject_tag"),)
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    subject_id: str = Field(index=True)
+    tag_id: str = Field(index=True)
+
+
+class Schedule(SQLModel, table=True):
+    """Per-subject recurring low-priority watchlist run."""
+
+    __tablename__ = "schedule"
+    __table_args__ = (UniqueConstraint("subject_id", "notifier", name="uq_schedule_subject_notifier"),)
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    subject_id: str = Field(index=True)
+    interval_seconds: int = 86400
+    notifier: str = "ntfy"
+    target: str = ""
+    enabled: bool = True
+    last_run_at: float | None = None
+    next_run_at: float = Field(default_factory=time.time)
+    created_at: float = Field(default_factory=time.time)
 
 
 class LookupRequestBase(BaseModel):

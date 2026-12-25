@@ -8,9 +8,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import event
+from sqlalchemy import delete, event
 from sqlalchemy.engine import Engine
-from sqlmodel import Session, SQLModel, create_engine, delete, select
+from sqlmodel import Session, SQLModel, create_engine, select
 
 from .config import Settings
 from .models import CacheEntry, FieldResult
@@ -21,28 +21,51 @@ def _hash_input(normalized_input: str) -> str:
     return hashlib.sha256(normalized_input.encode("utf-8")).hexdigest()
 
 
+def _create_engine(settings: Settings) -> Engine:
+    db_path: Path = settings.resolve_path(settings.sqlite_path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(
+        f"sqlite:///{db_path}",
+        connect_args={"check_same_thread": False},
+    )
+
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragmas(dbapi_connection: Any, _connection_record: Any) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=5000")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
+
+    return engine
+
+
 class CacheStore:
     """Persistent cache of provider FieldResults keyed by (provider, input)."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        db_path: Path = settings.resolve_path(settings.sqlite_path)
-        db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.engine: Engine = create_engine(
-            f"sqlite:///{db_path}",
-            connect_args={"check_same_thread": False},
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def _set_sqlite_pragmas(dbapi_connection: Any, _connection_record: Any) -> None:
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA journal_mode=WAL")
-            cursor.execute("PRAGMA busy_timeout=5000")
-            cursor.execute("PRAGMA synchronous=NORMAL")
-            cursor.close()
-
+        self.engine = _create_engine(settings)
         SQLModel.metadata.create_all(self.engine)
         self._migrate_columns()
+
+    def reopen(self, settings: Settings) -> None:
+        """Recreate the engine after a restore replaced the database file."""
+        self.settings = settings
+        self.engine.dispose()
+        self.engine = _create_engine(settings)
+        SQLModel.metadata.create_all(self.engine)
+        self._migrate_columns()
+
+    def prune_expired(self) -> int:
+        """Delete cache rows past their TTL; return the number removed."""
+        with self.engine.begin() as conn:
+            result = conn.execute(
+                delete(CacheEntry).where(
+                    CacheEntry.expires_at <= time.time()  # type: ignore[arg-type]
+                )
+            )
+            return int(result.rowcount or 0)
 
     def _migrate_columns(self) -> None:
         """Add newly introduced columns to databases created by earlier versions."""

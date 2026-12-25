@@ -19,7 +19,15 @@ dependencies = [
     "python-dotenv>=1.0",
     "slowapi>=0.1.9",
     "dnspython>=2.6",
+    "typer>=0.29.5",
+    "zstandard>=0.26.0",
+    "pynacl>=1.6.2",
+    "pyrage>=1.4",
+    "python-multipart>=0.0.9",
 ]
+
+[project.scripts]
+nishan = "app.cli:app"
 
 [dependency-groups]
 dev = [

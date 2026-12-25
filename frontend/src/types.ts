@@ -16,6 +16,20 @@ export interface EvidenceContribution {
   artifact_sha256: string | null
 }
 
+export interface FieldResult {
+  key: string
+  value: unknown
+  confidence: number
+  source: string
+  timestamp: string
+  from_cache: boolean
+  half_life_days: number | null
+  reliability: number | null
+  weight: number
+  artifact_sha256: string | null
+  sensitive: boolean
+}
+
 export interface FieldCandidate {
   key: string
   value: unknown

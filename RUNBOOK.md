@@ -112,6 +112,62 @@ correctly. Only `parse_artifact()` methods run; no HTTP client is created.
 | Secret appears in report | Only possible with `reveal_secrets: true`; remove and rotate the credential |
 | Slow jobs | `max_providers` and per-provider semaphores cap fan-out; timeouts are hard caps |
 
+## 8. Remote access, encryption at rest, and backups
+
+### `quick` is offline
+The `quick` preset resolves to the `static` tier only (offline validity, carrier,
+region, line type, and prefix metadata). It makes zero network requests.
+`full` and `deep` include network tiers.
+
+### SMTP probing stays off by default
+`smtp_deep` is disabled in `provider_defaults`; it leaks your IP to the target's
+mail infrastructure and residential IPs are often greylisted. Enable it only for
+a specific investigation, and expect repeated probes to be visible to that org.
+
+### Encryption at rest
+With `encrypt_raw: true` (default), every raw artifact and its metadata sidecar
+are encrypted with XChaCha20-Poly1305 (PyNaCl SecretBox) using
+`data/encryption.key` (0600). The SHA-256 remains the plaintext hash, so replay
+and artifact lookups are unchanged. Legacy plaintext artifacts are migrated on
+first start. Set `OSINT_ENCRYPT_RAW=false` only for a deliberate migration to
+plaintext; do not use it for an archive that accumulates breach records.
+Encryption protects the disk, not root access or the key file.
+
+### Age-encrypted backups
+```bash
+nishan backup --out osint-backup.age     # GET /api/backup under the hood
+nishan restore osint-backup.age --force  # POST /api/restore?force=true
+```
+A backup contains the SQLite database, raw store, job summaries, audit log, and
+the raw-store key, wrapped in a tar and encrypted with `age` to the X25519
+identity in `data/age.key` (0600). Restore stops/starts job workers, replaces
+the store, and keeps the previous files under `data/pre-restore-<timestamp>`.
+Back up `data/age.key` separately (offline/secret manager). Without it, backups
+cannot be decrypted. The archive is safe to copy off-box because it is age
+encrypted; the raw-store key inside it is protected by that same encryption.
+
+### Tailscale: tailnet-only, no public exposure
+Keep the app bound to `127.0.0.1` and expose it only over Tailscale:
+```bash
+tailscale serve --bg 8000
+tailscale serve status
+```
+Tailscale terminates TLS and proxies to `127.0.0.1:8000`; reachable only from
+your tailnet. Do not set `OSINT_HOST=0.0.0.0` for this setup. Verify with
+`tailscale serve status` and your tailnet firewall.
+
+### Public hosting: bearer token + Caddy TLS
+This makes the app a hosted service, so the local-first claim only partially
+applies. Set `OSINT_AUTH_ENABLED=true`, then:
+```bash
+nishan token rotate   # prints the token once; stores only its SHA-256
+```
+Send `Authorization: Bearer <token>` on `/api/*` routes (`/api/health`, docs,
+and OpenAPI stay open). Rotate with `nishan token rotate`; old tokens stop
+working immediately. Terminate public TLS with Caddy using `deploy/Caddyfile`,
+which reverse-proxies to `127.0.0.1:8000` and passes the Authorization header
+through. Keep the app bound to localhost and let Caddy be the public listener.
+
 ## 7. Verification
 
 ```bash

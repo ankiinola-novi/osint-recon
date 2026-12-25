@@ -67,6 +67,21 @@ class ProxyConfig(BaseModel):
     providers: list[str] = Field(default_factory=list)
 
 
+class PresetConfig(BaseModel):
+    """Provider preset mapping to tier caps and optional provider overrides."""
+
+    tiers: list[str] = Field(default_factory=list)
+    disabled_providers: list[str] = Field(default_factory=list)
+    enabled_providers: list[str] = Field(default_factory=list)
+
+
+class BreakerConfig(BaseModel):
+    failure_threshold: int = 5
+    open_seconds: int = 1800
+    min_calls_for_quarantine: int = 20
+    quarantine_success_rate: float = 0.40
+
+
 class Settings(BaseSettings):
     """Runtime configuration; env vars override config.yaml."""
 
@@ -107,6 +122,18 @@ class Settings(BaseSettings):
     budget: BudgetConfig = Field(default_factory=BudgetConfig)
     expansion: ExpansionConfig = Field(default_factory=ExpansionConfig)
     proxy: ProxyConfig = Field(default_factory=ProxyConfig)
+    presets: dict[str, PresetConfig] = Field(default_factory=dict)
+    notifications: dict[str, Any] = Field(default_factory=dict)
+    scheduler_poll_seconds: float = 10.0
+    scheduler_base_url: str = "http://127.0.0.1:8000"
+    auth_enabled: bool = False
+    auth_token_hash: str | None = None
+    auth_token_file: str = "./data/auth_token"
+    auth_rate_limit_per_minute: int = 10
+    encrypt_raw: bool = True
+    encryption_key_path: str = "./data/encryption.key"
+    age_identity_path: str = "./data/age.key"
+    breaker: BreakerConfig = Field(default_factory=BreakerConfig)
     half_lives: dict[str, float] = Field(
         default_factory=lambda: {
             "identity": 180.0,

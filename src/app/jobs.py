@@ -96,6 +96,7 @@ class JobManager:
         self.cache = cache
         self.raw_store = raw_store
         self._queue: asyncio.Queue[str] = asyncio.Queue()
+        self._low_queue: asyncio.Queue[str] = asyncio.Queue()
         self._workers: list[asyncio.Task[None]] = []
         self._job_tasks: dict[str, set[asyncio.Task[None]]] = defaultdict(set)
         self._provider_tasks: dict[str, dict[str, asyncio.Task[Any]]] = defaultdict(dict)
@@ -304,7 +305,7 @@ class JobManager:
             "providers": [e.model_dump() for e in entries],
         }
 
-    def create_job(self, req: JobCreateRequest) -> Job:
+    def create_job(self, req: JobCreateRequest, *, low_priority: bool = False) -> Job:
         """Validate input, create subject/job/provider_call rows, and enqueue."""
         canonical = normalize_subject(req.subject_type, req.subject_value)
         selected = self.select_providers(req, discover_providers(self.settings))
@@ -371,11 +372,17 @@ class JobManager:
                 "current_provider": None,
             },
         )
-        self._queue.put_nowait(job_id)
+        if low_priority:
+            self._low_queue.put_nowait(job_id)
+        else:
+            self._queue.put_nowait(job_id)
         return created
 
     async def enqueue(self, job_id: str) -> None:
         self._queue.put_nowait(job_id)
+
+    async def enqueue_low(self, job_id: str) -> None:
+        self._low_queue.put_nowait(job_id)
 
     async def resume(self, job_id: str) -> bool:
         with Session(self.cache.engine) as session:
@@ -423,7 +430,17 @@ class JobManager:
 
     async def _worker(self) -> None:
         while True:
-            job_id = await self._queue.get()
+            # Interactive jobs always drain before scheduled low-priority ones,
+            # without blocking on an empty low-priority queue.
+            hi = asyncio.create_task(self._queue.get())
+            lo = asyncio.create_task(self._low_queue.get())
+            done, pending = await asyncio.wait({hi, lo}, return_when=asyncio.FIRST_COMPLETED)
+            low = hi not in done
+            job_id = lo.result() if low else hi.result()
+            for task in pending:
+                task.cancel()
+            if pending:
+                await asyncio.gather(*pending, return_exceptions=True)
             with Session(self.cache.engine) as session:
                 row = session.get(Job, job_id)
                 bypass = bool(row.no_cache) if row is not None else False
@@ -447,7 +464,7 @@ class JobManager:
                         session.commit()
             finally:
                 self._job_tasks[job_id].discard(task)
-                self._queue.task_done()
+                (self._low_queue if low else self._queue).task_done()
 
     def _build_context(
         self,

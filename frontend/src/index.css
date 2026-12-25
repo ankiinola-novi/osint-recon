@@ -3,8 +3,25 @@
 @tailwind utilities;
 
 @media print {
-  body { background: #fff !important; color: #000 !important; }
-  .bg-slate-950, .bg-slate-900\/50, .bg-slate-900\/40 { background: transparent !important; }
-  .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400 { color: #111 !important; }
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000 !important; font-size: 10pt; }
+  .bg-slate-950, .bg-slate-900, .bg-slate-900\/50, .bg-slate-900\/40,
+  .bg-slate-800, .bg-emerald-950, .bg-amber-950, .bg-red-950,
+  .bg-rose-950\/40, .bg-emerald-950\/30, .bg-sky-950\/60 {
+    background: transparent !important;
+  }
+  .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400,
+  .text-slate-500, .text-sky-300, .text-emerald-300, .text-amber-300,
+  .text-rose-300, .text-red-300 {
+    color: #000 !important;
+  }
+  .border-slate-800, .border-slate-700, .border-sky-800, .border-emerald-800,
+  .border-amber-800, .border-red-800, .border-rose-800 {
+    border-color: #999 !important;
+  }
+  canvas, .print\:hidden { display: none !important; }
+  .hidden.print\:block { display: block !important; }
+  button { border: 1px solid #666 !important; color: #000 !important; }
   pre, code { white-space: pre-wrap; word-break: break-word; }
+  footer { margin-top: 8mm; border-top: 1px solid #000; padding-top: 2mm; }
 }

@@ -23,6 +23,32 @@ Decisions made where the brief left room for interpretation. Append as milestone
 - **Download report**: exports one Markdown file with a fenced JSON appendix (Markdown + JSON in a single download).
 - **Structured logging**: JSON lines to `./data/app.log` with rotation (1 MB x 3 backups). Only provider names, field keys, timings, and error classes are logged — never the queried number or email address.
 
+## Batch B (privacy/operations)
+
+- **`quick` is offline-only**: the preset is `tiers: [static]`. Tier 1 includes
+  network providers, so including it would violate the zero-egress promise.
+  `smtp_deep` is disabled in `provider_defaults` because SMTP leaks the caller IP
+  and residential IPs are frequently greylisted.
+- **Raw-store encryption** uses PyNaCl SecretBox (XChaCha20-Poly1305) with a 32-byte
+  key in `data/encryption.key` (0600). Plaintext SHA-256 remains the content
+  address, so replay/dedupe work. Sidecars are encrypted too (with an
+  `OSINT1\n` magic prefix) because headers can contain credentials. Legacy
+  plaintext artifacts/sidecars are migrated on startup. Disabling encryption is
+  explicit and leaves old ciphertext unreadable.
+- **Backups** are age-encrypted with `pyrage` (X25519 identity in
+  `data/age.key`, 0600) and contain the SQLite DB, raw store, job summaries,
+  audit log, and the raw-store key. Restore stops workers, swaps files, reopens
+  the engine, restarts workers, and keeps the previous store under
+  `data/pre-restore-<timestamp>`; failures roll back. The age identity must be
+  backed up separately or backups are unrecoverable.
+- **Auth** supports bearer tokens when `auth_enabled` (hashed in
+  `data/auth_token`, 0600, or `auth_token_hash`); the first rotate bootstraps
+  when no hash exists, and rotation invalidates the old token. The legacy
+  `X-API-Key` gate still works when bearer auth is off. Only `/api/health`,
+  docs, and openapi are public.
+- **Dependencies**: `pyrage` for age, `python-multipart` for restore uploads.
+  Raw encryption uses the already-present `pynacl`.
+
 ## Milestones 2 & 3 (deep recon upgrade, sections 0–12)
 
 - **Package layout**: kept `src/app` with `app` import name; no `app/` directory created, no provider interface rewritten. `BaseProvider` was extended only (`reliability`, `field_weights`, `half_life_days`, `artifact_sha256`, `proxy_url`, `parse_artifact`, `capture`, `make_field`).

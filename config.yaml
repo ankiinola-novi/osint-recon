@@ -132,3 +132,42 @@ ttl_days:
 provider_defaults:
   libphonenumber_local:
     enabled: true
+  # SMTP probing leaks the caller IP to the target's mail infrastructure and
+  # residential IPs get greylisted; keep it off unless explicitly enabled.
+  smtp_deep:
+    enabled: false
+
+# Provider presets (quick = offline static metadata only, full = tiers 1-2,
+# deep = all tiers + expansion). quick makes zero network requests.
+presets:
+  quick:
+    tiers: [static]
+  full:
+    tiers: [static, tier1, tier2]
+  deep:
+    tiers: [static, tier1, tier2, tier3, tier4]
+
+scheduler_poll_seconds: 10.0
+scheduler_base_url: "http://127.0.0.1:8000"
+
+# Diff-gated notifications (only sent when the diff is non-empty).
+notifications:
+  ntfy_topic: ""
+  ntfy_token: ""
+  discord_webhook: ""
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+
+# Exposure and at-rest protection (Batch B).
+auth_enabled: false
+auth_token_hash: null
+auth_rate_limit_per_minute: 10
+encrypt_raw: true
+encryption_key_path: "./data/encryption.key"
+age_identity_path: "./data/age.key"
+
+breaker:
+  failure_threshold: 5
+  open_seconds: 1800
+  min_calls_for_quarantine: 20
+  quarantine_success_rate: 0.40

@@ -1,0 +1,16 @@
+# Public Caddy reverse proxy for OSINT Recon.
+#
+# Keep the application bound to 127.0.0.1:8000 and let Caddy be the only
+# public listener. Caddy terminates TLS and forwards the Authorization header
+# unchanged, so the bearer token works end to end.
+#
+# Before exposing:
+#   OSINT_AUTH_ENABLED=true
+#   nishan token rotate      # prints the token once; stores only its SHA-256
+#
+# Then: curl -H "Authorization: Bearer <token>" https://osint.example.com/api/health
+#
+osint.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000
+}

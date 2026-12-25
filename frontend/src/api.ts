@@ -95,3 +95,82 @@ export async function clearCache(): Promise<number> {
 export async function getRawSidecar(sha: string): Promise<Record<string, unknown>> {
   return request(`/api/raw/${sha}/sidecar`)
 }
+
+export async function replayArtifact(sha: string): Promise<Array<Record<string, unknown>>> {
+  return request(`/api/replay/artifact/${sha}`, { method: "POST" })
+}
+
+export function exportUrl(jobId: string, format: string): string {
+  return `/api/jobs/${jobId}/export?format=${encodeURIComponent(format)}`
+}
+
+export interface PresetsResponse {
+  [name: string]: { tiers: string[]; disabled_providers: string[]; enabled_providers: string[] }
+}
+export async function getPresets(): Promise<PresetsResponse> {
+  return request("/api/config/presets")
+}
+export async function savePreset(name: string, tiers: string[]): Promise<Record<string, unknown>> {
+  return request("/api/config/presets", {
+    method: "POST",
+    body: JSON.stringify({ name, tiers }),
+  })
+}
+
+export interface CaseItem {
+  id: string
+  name: string
+  description: string
+  subject_count: number
+  last_run: number | null
+  changed_since_last_run: boolean
+  tags: string[]
+  subjects: Array<{ id: string; type: string; value: string; watchlist: boolean; pinned: boolean }>
+  notes?: Array<{ id: string; body: string; created_at: number }>
+}
+export async function getCases(tag?: string): Promise<CaseItem[]> {
+  const q = tag ? `?tag=${encodeURIComponent(tag)}` : ""
+  return (await request<{ cases: CaseItem[] }>(`/api/cases${q}`)).cases
+}
+export async function getCase(id: string): Promise<CaseItem> {
+  return request(`/api/cases/${id}`)
+}
+export async function createCase(name: string, description = ""): Promise<{ id: string }> {
+  return request("/api/cases", { method: "POST", body: JSON.stringify({ name, description }) })
+}
+export async function addCaseSubject(caseId: string, value: string): Promise<Record<string, unknown>> {
+  return request(`/api/cases/${caseId}/subjects`, {
+    method: "POST",
+    body: JSON.stringify({
+      subject_type: value.includes("@") ? "email" : "phone",
+      subject_value: value,
+    }),
+  })
+}
+export async function addCaseNote(caseId: string, body: string): Promise<Record<string, unknown>> {
+  return request(`/api/cases/${caseId}/notes`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  })
+}
+export async function getTags(): Promise<Array<{ id: string; name: string; color: string }>> {
+  return (await request<{ tags: Array<{ id: string; name: string; color: string }> }>("/api/tags")).tags
+}
+export function caseBundleUrl(id: string): string {
+  return `/api/cases/${id}/bundle`
+}
+
+export interface ProviderHealthRow {
+  provider: string
+  state: string
+  breaker_state: string
+  quarantined: boolean
+  success_rate: number
+  calls: number
+  p50_s: number
+  p95_s: number
+  last_error: string | null
+}
+export async function getProviderHealth(): Promise<{ providers: ProviderHealthRow[] }> {
+  return request("/api/health/providers")
+}

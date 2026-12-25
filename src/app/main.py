@@ -13,6 +13,8 @@ from .config import get_settings
 from .logging_setup import configure_logging
 from .middleware import APIKeyGateMiddleware
 from .routes import init_cache, init_jobs, init_raw, router
+from .routes_ext import router as workflow_router
+from .scheduler import Scheduler
 
 
 @asynccontextmanager
@@ -23,9 +25,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     cache = init_cache(settings)
     raw = init_raw(settings)
     jobs = init_jobs(settings, cache, raw)
+    scheduler = Scheduler(settings, jobs)
+    scheduler.start()
     try:
         yield
     finally:
+        await scheduler.stop()
         await jobs.stop()
 
 
@@ -47,6 +52,7 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-API-Key", "Last-Event-ID"],
 )
 app.include_router(router)
+app.include_router(workflow_router)
 
 if __name__ == "__main__":
     uvicorn.run("app.main:app", host=settings.host, port=settings.port, reload=True)
