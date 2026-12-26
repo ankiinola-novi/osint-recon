@@ -109,7 +109,7 @@ See `DECISIONS.md` for detailed design decisions.
 
 ## License
 
-Project is open source under the terms found in `LEGAL.md`.
+Project is open source under the terms in `LEGAL.md`.
 
 ## References
 
